@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northey Holiday Pool Scoreboard</title>
+<meta name="theme-color" content="#0b1310">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#0b1310;--ink:#e8eee9;--mute:#94a59a;
+--line:#22302a;--card:#121d18;
+--field:#0e4d34;--field2:#0a3a27;--chalk:#ffffff;--acc:#ff5b2e;--acc-t:#3a1c12;
+--win:#4cd391;--loss:#ff7b5c;--you:#17283d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+h1,h2,h3,.num,.tab,.seg button{font-family:"Barlow Condensed",Barlow,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+  .u{font-size:.42em;font-weight:600;margin-left:4px;opacity:.8;letter-spacing:.02em}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7fe0a8;margin-right:6px;vertical-align:1px}
+.dot.off{background:#bbb}
+nav.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.bar .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:8px 16px;min-height:44px;border-radius:9px;font-size:18px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--field);color:var(--chalk)}
+input[type=search]{font:16px Barlow;padding:10px 14px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:min(260px,100%)}
+main{padding:22px 0 40px}
+.banner{background:var(--acc-t);border:1px solid var(--acc);border-radius:12px;padding:10px 14px;margin-bottom:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+h2{font-size:30px;line-height:1.1;margin:28px 0 6px}
+h2:first-child{margin-top:0}
+.note{color:var(--mute);font-size:14px;margin:0 0 14px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.stand th{position:sticky;top:var(--navh,64px);background:var(--bg);z-index:2;box-shadow:inset 0 -2px var(--line)}
+th{font:600 13px Barlow;color:var(--mute);text-align:right;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:nth-child(2),td:nth-child(2){text-align:left;width:40%}
+td.pl{font:700 20px "Barlow Condensed",Barlow,sans-serif;text-align:left;color:var(--mute)}
+th:first-child{text-align:left}
+td .bigp{font:700 21px "Barlow Condensed",Barlow,sans-serif}
+tr.row{cursor:pointer}
+tr.row:hover td{background:var(--card)}
+tr.you td{background:var(--you)}
+tr.money td.pl{color:var(--acc)}
+.tag{display:inline-block;font:600 12px Barlow;padding:1px 7px;border-radius:999px;background:var(--acc);color:#fff;margin-left:6px;vertical-align:2px}
+.tag.g{background:var(--field)}
+.tag.m{background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.cutline td{border-bottom:2px dashed var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;padding:10px 0;white-space:normal}
+.chip{font:600 12px Barlow;padding:3px 6px;border-radius:6px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.chip.w{background:var(--win);color:#fff;border-color:var(--win)}
+.chip.l{background:transparent;color:var(--loss);border-color:var(--loss);text-decoration:line-through}
+.detail td{text-align:left;background:var(--card);white-space:normal}
+.place{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.place .num{font-size:64px;font-weight:700;line-height:.9}
+.place .of{color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.stat .num{font-size:28px;font-weight:700;line-height:1}
+.stat .lb{font-size:13px;color:var(--mute);line-height:1.25}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:14px}
+.meter i{display:block;height:100%;background:var(--field)}
+.meterlb{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.root{display:grid;gap:8px}
+.rg{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(var(--nf,2),minmax(0,1fr));gap:8px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card)}
+.rg .gm{font-weight:600;line-height:1.25}
+.rg .gm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.rg .who{font-size:14px;line-height:1.3}
+.rg .who b{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:18px}
+.rg .who .sw{display:block;height:6px;border-radius:3px;background:var(--field);margin-top:4px}
+
+.rg.h{background:transparent;padding-top:0;padding-bottom:0;font-size:13px;color:var(--mute)}
+.day{font:700 22px "Barlow Condensed",Barlow,sans-serif;margin:22px 0 8px;color:var(--mute)}
+.game{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card);margin-bottom:8px}
+.game .meta{font-size:13px;color:var(--mute)}
+.game[data-gopen]{cursor:pointer}.game[data-gopen]:hover{outline:1px solid var(--line)}.game .more{font-size:12px;color:#35b565;font-weight:600;white-space:nowrap}
+.gd{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-top:1px solid var(--line);padding-top:10px;cursor:auto}
+.gd h4{margin:0 0 4px;font:600 15px/1.3 'Barlow Condensed',Barlow,sans-serif}.gd h4.w{color:var(--win)}.gd h4 small{color:var(--mute);font-weight:400}
+.gd .pr{display:grid;grid-template-columns:minmax(0,1fr) 30px 60px;gap:6px;font-size:13px;padding:2px 4px;border-radius:6px;align-items:baseline}
+.gd .pr.h{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.04em}.gd .pr span:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+.gd.fin .pr{grid-template-columns:minmax(0,1fr) 30px 58px 58px 34px}.gd .pr span{white-space:nowrap}.gd .pr span:first-child{overflow:hidden;text-overflow:ellipsis}
+.gd .pr.f{background:var(--you);font-weight:600}.gd .up{color:var(--win);font-weight:700}.gd .dn{color:var(--loss);font-weight:700}
+@media(max-width:700px){.gd{grid-template-columns:minmax(0,1fr)}}
+.teams{display:grid;gap:2px}
+.tm{display:flex;justify-content:space-between;gap:10px;font-weight:500}
+.tm b{font:700 20px "Barlow Condensed",Barlow,sans-serif}
+.tm.won{font-weight:700}
+.tm.won::before{content:"";width:0;height:0;border:6px solid transparent;border-left-color:var(--acc);margin:6px -4px 0 -14px;position:absolute}
+.tm{position:relative}
+.split{font-size:13px;color:var(--mute)}
+.spr{color:var(--ink);font-weight:600}
+.sortb{all:unset;cursor:pointer;padding:6px 2px;display:inline-block}
+.sortb:focus-visible{outline:3px solid var(--acc)}
+th[aria-sort=ascending],th[aria-sort=descending]{color:var(--ink)}
+.seg.sub{margin:4px 0 12px;display:inline-flex}
+.seg.sub button{font-size:16px;min-height:40px}
+.simtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 16px}
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.sg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 12px;background:var(--card);border-radius:12px;margin-bottom:6px}
+.sg .meta{font-size:12px;color:var(--mute)}
+.sg .pk{display:flex;gap:4px}
+.sg .pk button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;min-height:40px;font-size:14px;font-weight:600}
+.sg .pk button[aria-pressed=true]{background:var(--field);border-color:var(--field);color:#fff}
+.sg .ours{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute)}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-bottom:18px}
+.mini div{background:var(--card);border-radius:12px;padding:10px 14px;border-top:5px solid var(--field)}
+
+.mini b{font:700 30px/1 "Barlow Condensed",Barlow,sans-serif;display:block}
+.mini span{font-size:13px;color:var(--mute)}
+.pane{max-height:calc(100vh - var(--navh,64px) - 90px);min-height:320px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px;padding:8px}
+.pane table.stand th{top:-8px}
+@media(max-width:900px){.simgrid{grid-template-columns:minmax(0,1fr)}.pane{max-height:65vh}}
+.bar2{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;margin:4px 0}
+.bar2 i{background:#35b565}.bar2 u{background:#cf2436;flex:1}
+.ours{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.ours span{white-space:nowrap}
+.ok{color:var(--win);font-weight:700}.no{color:var(--loss);font-weight:700}
+.wi{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.wi button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 10px;min-height:36px;font-size:13px;font-weight:600}
+.wi button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.live{color:var(--acc);font-weight:700}
+details{margin-top:36px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:600}
+details ul{color:var(--mute);font-size:15px}
+@media(max-width:700px){.game{grid-template-columns:minmax(0,1fr)}.rg{grid-template-columns:repeat(2,minmax(0,1fr))}.rg .gm{grid-column:1/-1}.place .num{font-size:52px}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}.hide-s{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.lives{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px;margin-top:12px}.lives:empty{display:none}
+.livebtn{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 16px;width:fit-content;max-width:100%;min-height:44px;padding:6px 18px;border-radius:12px;border:2px solid #ff5b4a;background:#8f1420;color:#fff;font-size:17px;font-weight:600}
+.livebtn:hover{background:#a91a28}
+.livebtn b{font:700 24px/1 "Barlow Condensed",Barlow,sans-serif;margin-left:4px;vertical-align:-1px}
+.livebtn .lv{display:inline-flex;align-items:center;gap:7px;font:700 18px/1 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.livebtn .lv::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.livebtn .lv::before{animation:none}}
+.livebtn .lt{font-weight:500;font-size:15px}.livebtn .go{color:#ffd36b;font-size:15px}
+.game{scroll-margin-top:calc(var(--navh,64px) + 14px)}
+main.wrap{padding-top:18px}
+/* main tabs: navy tiles with gold edges like the prize tiles; the open tab is solid gold */
+nav.bar .seg{background:none;padding:0;gap:8px;border-radius:0}
+nav.bar .seg button{background:#0f1c3a;color:#fff;border:2px solid #c9a452;border-radius:10px;padding:8px 20px;font-size:20px;letter-spacing:.02em}
+nav.bar .seg button:hover{background:#1c2f5c}
+nav.bar .seg button[aria-pressed=true]{background:#ffd36b;color:#0f1c3a;font-weight:700}
+/* the Complete / Not Complete buttons follow the same colors, one step quieter */
+.seg.sub{background:none;padding:0;gap:6px}
+.seg.sub button{color:var(--ink);border:1px solid #c9a452;border-radius:9px}
+.seg.sub button[aria-pressed=true]{background:#0f1c3a;color:#fff}
+@media(max-width:600px){nav.bar .seg{width:100%;flex-wrap:nowrap;gap:6px}nav.bar .seg button{flex:1 1 auto;padding:8px 6px}}
+.whobar{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;margin:0 0 24px;padding:14px 18px;border-radius:14px;background:var(--acc-t);border:1px solid var(--acc)}
+.whobar.on{background:var(--you);border-color:#c9a452}
+.whopick{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.whopick label{font:700 22px/1.1 "Barlow Condensed",Barlow,sans-serif}
+.whopick select{font:16px Barlow,system-ui,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:min(260px,100%)}
+#who-info{font-size:15px;flex:1 1 260px}
+.mystats{display:flex;flex-wrap:wrap;gap:4px 22px}
+.mystats b{font:700 24px/1.1 "Barlow Condensed",Barlow,sans-serif;margin-right:4px}
+.barnote{font-size:13px;color:var(--mute);margin-top:4px}
+.mine{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:8px;background:var(--you);font-size:14px}
+select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.game{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.rg{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media(max-width:700px){.game,.rg{grid-template-columns:minmax(0,1fr)}.mini{grid-template-columns:repeat(2,minmax(0,1fr))}.mini>:last-child:nth-child(odd){grid-column:1/-1}}
+header{color:#fff;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 2px,transparent 2px 10%),linear-gradient(#0e4d34,#0a2f21)}
+.title{padding-top:26px;padding-bottom:18px;text-align:center}
+.title h1{margin:0;font-size:clamp(38px,7vw,68px);line-height:1;letter-spacing:.01em;text-transform:uppercase}
+.title p{margin:8px 0 0;font-size:18px;line-height:1.3;color:#d5e3da}.title p b{color:#ffd36b;font-weight:600}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.lead{background:rgba(9,20,48,.88);border:1px solid #c9a452;border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline}
+.lead .pl{font:700 28px/1 "Barlow Condensed",Barlow,sans-serif;color:#ffd36b}
+.lead .pts{font:700 34px/1 "Barlow Condensed",Barlow,sans-serif;text-align:right}
+.lead .nm{grid-column:1/-1;font-weight:600;font-size:18px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lead .sub{grid-column:1/-1;font-size:14px;line-height:1.2;opacity:.85}
+.status{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:14px;padding:14px 0 12px}
+@media(max-width:1080px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+@media(max-width:600px){.lead{padding:8px 12px}.status{justify-content:flex-start}}
+/* My Stats tab */
+#sec-me{--ser:#4cd391;--gold:#17283d}
+#sec-me h2{margin-top:36px}#sec-me h2:first-child{margin-top:0}
+#sec-me h3{font-size:20px;line-height:1.15;margin:0 0 8px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.facts div{background:var(--card);border-radius:12px;padding:10px 14px}
+.facts span{display:block;font-size:13px;line-height:1.3;color:var(--mute)}
+.facts b{display:block;font:700 28px/1.1 "Barlow Condensed",Barlow,sans-serif}
+.chart{position:relative}
+.chart svg{display:block;touch-action:pan-y;overflow:visible}
+.chart svg:focus-visible{outline:3px solid var(--acc);outline-offset:4px;border-radius:4px}
+.chart text{font:13px Barlow,system-ui,sans-serif;fill:var(--mute)}
+.chart text.now{font:700 20px "Barlow Condensed",Barlow,sans-serif;fill:var(--ink)}
+.chart .tip{position:absolute;top:0;left:0;width:210px;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:13px;line-height:1.4;pointer-events:none}
+.chart .tip b{font:700 18px/1.2 "Barlow Condensed",Barlow,sans-serif;display:block}
+#sec-me details{margin:10px 0 0;border:0;padding:0;font-size:14px}
+#sec-me details summary{min-height:32px;color:var(--mute)}
+.jt td,.jt th{padding:6px 8px;white-space:normal}.jt td:nth-child(2){width:auto}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;align-items:start}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--card);margin-bottom:8px;line-height:1.3}
+.li b{font-weight:600}
+.li small{display:block;color:var(--mute);font-size:13px}
+.li .big{font:700 24px/1.1 "Barlow Condensed",Barlow,sans-serif;text-align:right;white-space:nowrap}
+.li .big small{font:13px/1.3 Barlow,system-ui,sans-serif}
+.tier{grid-column:1/-1;position:relative;height:12px;margin:5px 0 3px;border-radius:4px;background:var(--line)}
+.tier i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--ser)}
+.tier u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
+.key{display:inline-block;width:3px;height:14px;border-radius:2px;background:var(--ink);vertical-align:-2px;margin:0 3px}
+.vs{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 14px}
+.vs label{font-weight:600}
+.vs select{font:16px Barlow,system-ui,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:min(260px,100%)}
+.dif{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 84px;gap:4px 14px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--card);margin-bottom:8px;line-height:1.3}
+.dif.h{background:none;padding-top:0;padding-bottom:0;margin-bottom:4px;font-size:13px;color:var(--mute)}
+.dif small{display:block;color:var(--mute);font-size:13px}
+.dif .big{font:700 24px/1.1 "Barlow Condensed",Barlow,sans-serif;text-align:right}
+.dif.h span:last-child{text-align:right}
+@media(max-width:700px){.duo,.trio{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dif{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px;gap:6px 10px}.dif>:first-child{grid-column:1/-1}.dif.h>:first-child{display:none}}
+@media(max-width:420px){nav.bar .seg button{font-size:18px;padding:8px 4px;letter-spacing:0}}
+.livebtn{flex-direction:column;flex-wrap:nowrap;gap:1px}
+.lr{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 16px}
+.mypk{font-size:14px;font-weight:400;line-height:1.35;color:#ffdfe0}
+.livebtn .mypk b{font:600 14px/1.35 Barlow,system-ui,sans-serif;margin:0;vertical-align:baseline;color:#fff}
+@media(max-width:600px){.livebtn{width:100%}.lr{width:100%;gap:4px 14px}.lr::after{content:"";order:1;flex-basis:100%;height:0}.lr>span:nth-child(2),.lr>span:nth-child(3){order:2}}
+@media(max-width:350px){th,td{padding:8px 2px}}
+/* the "Your entry" tile matches the prize tiles: navy, thin gold edge, very faint gold glow (Elliott's pick) */
+.whobar,.whobar.on{background:linear-gradient(#142131,#101d2e);border:1px solid #c9a452;box-shadow:0 0 14px rgba(201,164,82,.16)}
+.whopick label{color:#ffd36b}
+.whopick select{background:#0a131e;border-color:#5d5638;color:#fff}
+#who-info,.barnote{color:#c3ccd6}
+.mystats b{color:#fff}
+.mine{border:1px solid #5d5638}
+tr.you td:first-child{box-shadow:inset 3px 0 0 #c9a452}
+/* the prize tiles are see-through, so these are the navies they actually show on screen (sampled; darker on phones) */
+nav.bar .seg button{background:#121f30}
+nav.bar .seg button:hover{background:#1f3550}
+.seg.sub button[aria-pressed=true]{background:#1f3550;color:#fff}
+@media(max-width:600px){.whobar,.whobar.on{background:#0c1a2d}nav.bar .seg button{background:#0c1a2d}}
+nav.bar .seg button[aria-pressed=true]{background:#ffd36b}
+/* the dark field green is too dim for thin marks and pressed buttons on a dark page */
+.rg .who .sw{background:#35b565}
+.mini div{border-top-color:#35b565}
+.sg .pk button[aria-pressed=true]{background:#1b7a45;border-color:#35b565}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap title"><h1>Northey Holiday Pool</h1><p>46th annual · 20 bowl games · <b>picked against the spread</b></p></div>
+ <div class="wrap">
+  <div id="hero" class="hero"></div>
+ </div>
+</header>
+<div id="pool">
+ <nav class="bar"><div class="wrap">
+  <div class="seg" role="group" aria-label="View">
+   <button id="v-all" aria-pressed="true">Standings</button>
+   <button id="v-games" aria-pressed="false">Games</button>
+   <button id="v-sim" aria-pressed="false">Simulator</button>
+   <button id="v-me" aria-pressed="false">My Stats</button>
+  </div>
+  <input type="search" id="q" placeholder="Find an entry" aria-label="Find an entry">
+ </div></nav>
+ <main class="wrap">
+  <div class="whobar" id="whobar">
+   <div class="whopick"><label for="s-who" id="who-lb">Select your entry</label><select id="s-who"></select></div>
+   <div id="who-info"></div>
+  </div>
+  <section id="sec-all"></section>
+  <section id="sec-games" hidden></section>
+  <section id="sec-me" hidden></section>
+  <section id="sec-sim" hidden>
+   <h2>Simulator</h2>
+   <div id="sim-body"></div>
+  </section>
+  <details>
+   <summary>How this scoreboard works</summary>
+   <ul id="notes"></ul>
+  </details>
+ </main>
+</div>
+
+<script type="application/json" id="pool-data">{"games":[{"n":1,"a":"BYU","b":"Indiana","ln":1.5,"bowl":"CFP 1st Rd (at BYU)","date":"2026-12-18","t":"20:00","tv":"ESPN","pA":0.5,"mk":null},{"n":2,"a":"Tennessee","b":"Iowa","ln":3.5,"bowl":"CFP 1st Rd (at Tenn.)","date":"2026-12-19","t":"12:00","tv":"ABC/ESPN","pA":0.5,"mk":null},{"n":3,"a":"Texas","b":"Boise State","ln":20.5,"bowl":"CFP 1st Rd (at Texas)","date":"2026-12-19","t":"15:30","tv":"TNT/truTV","pA":0.5,"mk":null},{"n":4,"a":"Miami","b":"Texas Tech","ln":6.5,"bowl":"CFP 1st Rd (at Miami)","date":"2026-12-19","t":"19:30","tv":"TNT/truTV","pA":0.5,"mk":null},{"n":5,"a":"Washington","b":"Arizona State","ln":4.5,"bowl":"Independence","date":"2026-12-22","t":"20:30","tv":"ESPN","pA":0.5,"mk":null},{"n":6,"a":"Oregon State","b":"Stanford","ln":2.5,"bowl":"Poinsettia","date":"2026-12-23","t":"19:30","tv":"CW","pA":0.5,"mk":null},{"n":7,"a":"Virginia","b":"Northwestern","ln":1.5,"bowl":"Pinstripe","date":"2026-12-26","t":"12:00","tv":"ABC","pA":0.384,"mk":-2.5},{"n":8,"a":"James Madison","b":"Pitt","ln":2.5,"bowl":"Fenway","date":"2026-12-26","t":"14:00","tv":"ESPN","pA":0.588,"mk":5.5},{"n":9,"a":"North Carolina","b":"Illinois","ln":4.5,"bowl":"Duke's Mayo","date":"2026-12-26","t":"15:30","tv":"ABC","pA":0.573,"mk":7},{"n":10,"a":"UCF","b":"Minnesota","ln":2.5,"bowl":"Cactus","date":"2026-12-26","t":"19:30","tv":"ABC","pA":0.53,"mk":3.5},{"n":11,"a":"Arizona","b":"Duke","ln":5.5,"bowl":"Holiday","date":"2026-12-28","t":"17:00","tv":"CW","pA":0.5,"mk":5.5},{"n":12,"a":"Oklahoma State","b":"Clemson","ln":2.5,"bowl":"Pop-Tarts","date":"2026-12-29","t":"17:30","tv":"ESPN","pA":0.356,"mk":-2.5},{"n":13,"a":"Oregon","b":"Houston","ln":3.5,"bowl":"Alamo","date":"2026-12-29","t":"21:00","tv":"ESPN","pA":0.485,"mk":3},{"n":14,"a":"Auburn","b":"Louisville","ln":7.5,"bowl":"Gator","date":"2026-12-30","t":"11:30","tv":"ESPN","pA":0.5,"mk":7.5},{"n":15,"a":"Kentucky","b":"Penn State","ln":3.5,"bowl":"Music City","date":"2026-12-30","t":"15:00","tv":"ESPN","pA":0.485,"mk":3},{"n":16,"a":"Florida","b":"Nebraska","ln":3.5,"bowl":"ReliaQuest","date":"2026-12-31","t":"12:00","tv":"ESPN","pA":0.485,"mk":3},{"n":17,"a":"UCLA","b":"SMU","ln":5.5,"bowl":"Sun","date":"2026-12-31","t":"14:00","tv":"CBS","pA":0.47,"mk":4.5},{"n":18,"a":"USC","b":"Ole Miss","ln":1.5,"bowl":"Las Vegas","date":"2026-12-31","t":"15:45","tv":"ESPN","pA":0.5,"mk":1.5},{"n":19,"a":"Oklahoma","b":"Wisconsin","ln":4.5,"bowl":"Citrus","date":"2027-01-02","t":"12:00","tv":"ABC","pA":0.456,"mk":3},{"n":20,"a":"LSU","b":"Iowa State","ln":6.5,"bowl":"Liberty","date":"2027-01-02","t":"19:30","tv":"ABC","pA":0.515,"mk":7}],"entries":[{"name":"Bill Fritz","p":"BBAAABABBAABABAAAABA","c":[20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],"tb":55},{"name":"Fred Turner","p":"ABBBAABABBBAAAAABBAA","c":[20,19,18,1,16,15,17,2,3,4,5,6,7,8,9,10,11,12,13,14],"tb":52},{"name":"Nick","p":"ABAAAAABABBAABAAAAAA","c":[14,19,20,1,2,11,4,10,15,6,18,5,3,17,8,13,7,12,9,16],"tb":47},{"name":"Lanie Thompson","p":"AAABBABBABAAAABBAAAA","c":[20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],"tb":49},{"name":"Mark DeMers","p":"BBBBBBBBBBBBBBBBBBBB","c":[20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],"tb":44},{"name":"Steve Agnello","p":"BAABABBBBAAAAABBAABA","c":[20,19,14,13,12,11,10,9,18,16,8,7,6,5,4,3,2,1,15,17],"tb":69},{"name":"Lisa Cameron","p":"BBAAABBBBABBABBBAABB","c":[1,20,6,17,3,19,7,15,5,18,13,16,2,14,8,12,4,11,10,9],"tb":42},{"name":"Kathy Duquette","p":"BBAAABBBBBABAABAABBA","c":[15,18,4,16,11,14,7,3,20,1,9,19,8,10,13,5,6,2,12,17],"tb":43},{"name":"Brian Hartley","p":"ABAAABBBABABAAAAABAA","c":[15,3,16,1,5,6,14,17,4,12,13,7,8,2,18,20,11,9,19,10],"tb":49},{"name":"Bill Heike","p":"BAAAABBABAABAAAAABAA","c":[4,15,20,18,16,7,2,9,3,11,14,1,13,19,10,8,6,5,12,17],"tb":49},{"name":"Oliver","p":"BBAAAABBBABAABBAABAA","c":[10,17,16,1,7,15,5,6,13,14,12,20,4,3,8,18,19,2,9,11],"tb":47},{"name":"Frank Walter","p":"ABBBABBAAABBABBBBBBA","c":[3,11,19,9,4,12,18,15,16,8,13,20,2,14,1,5,6,7,17,10],"tb":55},{"name":"Val Pierce","p":"AAAAAABAAAABAAAAAAAA","c":[3,11,20,18,16,5,2,13,15,8,12,4,9,19,7,6,14,1,10,17],"tb":53},{"name":"Eddie Russ's","p":"ABBABBABBABABABBABAB","c":[4,18,6,16,5,17,7,15,1,19,2,20,11,10,12,13,3,9,8,14],"tb":48},{"name":"Andree Hnatiuk","p":"ABBAABBABBAABABBABBA","c":[2,11,3,1,12,13,14,15,20,19,18,17,16,4,5,6,7,8,9,10],"tb":47},{"name":"John Casper","p":"BBBBAABBAAAAABAAAAAA","c":[19,10,11,12,15,6,16,5,14,1,20,4,3,2,9,18,13,7,8,17],"tb":54},{"name":"Paul Zotter","p":"BBBBBBAAAABAAAABBAAB","c":[17,7,20,12,1,18,16,13,4,3,2,8,14,5,9,19,6,15,10,11],"tb":51},{"name":"David MacGregor","p":"BBBBAABABBAAAAABAABB","c":[19,6,18,16,15,3,14,11,20,2,13,4,12,7,10,5,9,1,8,17],"tb":61},{"name":"Erik Thomas","p":"BAAAAAAAAABAAABBAABA","c":[6,7,19,20,18,9,5,16,15,11,1,17,10,12,4,2,14,13,3,8],"tb":55},{"name":"Eric Burns","p":"BAABABBBAAAABBBBBABA","c":[10,5,12,20,3,2,8,1,14,4,13,15,11,17,9,18,16,19,6,7],"tb":54},{"name":"Aggie","p":"AAAAAABAAAABAAAAABAA","c":[14,19,20,1,2,11,4,10,15,6,18,5,3,17,8,13,7,12,9,16],"tb":40},{"name":"Brady Dixon","p":"BBBAABBAABABABAAAAAA","c":[20,16,1,19,14,4,6,5,7,8,11,13,18,3,10,15,12,17,9,2],"tb":55},{"name":"Albert Mazzola","p":"BBBBBBBBBBBBBBBBBBBB","c":[4,6,1,11,7,17,18,5,16,15,20,19,14,12,2,10,13,3,9,8],"tb":55},{"name":"Chris Grund","p":"BAABABBBABAAABABABAA","c":[2,3,10,9,11,4,5,7,12,8,6,13,14,1,15,19,20,16,17,18],"tb":54},{"name":"Frank Syron","p":"BBBBAAABBAAABBABBBBA","c":[14,8,19,18,6,9,5,15,10,11,4,3,20,7,2,16,13,12,1,17],"tb":55},{"name":"Greg Fisher","p":"BBBAAABBBBAAABBAABAA","c":[12,13,5,1,18,11,7,10,2,3,20,6,19,4,9,14,17,8,15,16],"tb":48},{"name":"Aeronitz","p":"BABAABABBAABABAABAAA","c":[20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],"tb":55},{"name":"Mike Vasquez","p":"AAAAAAAAAAABAAAAAAAA","c":[2,15,20,17,9,1,3,7,13,10,16,6,12,4,11,8,14,5,18,19],"tb":54},{"name":"Larry Tait","p":"BABBAABABBABABBAAABA","c":[20,10,15,14,17,7,8,16,3,5,19,1,4,11,12,18,13,2,9,6],"tb":37},{"name":"Ron","p":"BBBBABBAABABBABBAABA","c":[2,4,3,1,20,5,6,11,12,16,7,8,9,10,13,17,18,14,15,19],"tb":53},{"name":"Matt Williams","p":"BAAAABBAABABABAAABBA","c":[8,2,11,1,3,16,4,5,13,19,15,6,7,9,10,12,20,17,14,18],"tb":51},{"name":"Josh Grund","p":"BBAAABBBBBAAAABBAABA","c":[20,10,9,16,8,3,5,1,6,7,4,14,15,2,13,12,18,11,19,17],"tb":49},{"name":"Dave Gollon","p":"AABBAABABBAAAAAABBBA","c":[7,10,1,8,14,16,15,2,9,20,6,17,18,19,3,13,4,12,11,5],"tb":43},{"name":"Phil Christodoulo","p":"BBBAAABBBBABABBBAABA","c":[6,12,8,3,17,20,13,11,18,15,1,16,2,19,10,4,9,5,14,7],"tb":64},{"name":"Mike Logreco","p":"BBBBBABAAAABBABBAAAB","c":[19,9,18,20,10,17,14,12,6,3,4,7,13,5,11,8,1,15,16,2],"tb":43},{"name":"Rich Kiempisty","p":"ABAAABBAAABBBBBBBABA","c":[2,4,5,6,10,7,18,9,3,1,11,17,8,12,13,14,19,15,16,20],"tb":51},{"name":"Sam Whelan","p":"BBBAAABAABABABBBBABA","c":[6,7,17,14,20,4,11,19,16,3,2,1,18,13,5,8,12,15,9,10],"tb":52},{"name":"John Agnello","p":"BABAABAAAABBAAABBAAA","c":[20,12,19,9,17,10,6,5,13,14,4,11,18,3,7,16,15,2,8,1],"tb":55},{"name":"Luke Karsten","p":"BBABBABBABABBABBABBA","c":[6,12,14,1,17,5,11,20,3,15,10,7,16,2,13,9,18,4,19,8],"tb":42},{"name":"Alexis Warren","p":"BBBAAABAAAABAAABABBA","c":[11,6,12,15,20,3,18,14,17,13,7,9,16,4,2,8,5,10,1,19],"tb":51},{"name":"Nick Warren","p":"BBBAAABAAABBAABBBBAA","c":[15,6,11,12,20,3,17,14,18,13,9,7,16,2,4,5,8,1,10,19],"tb":55},{"name":"Ann Kiempisty","p":"BAABAABABBABAAAAABBA","c":[15,9,8,16,2,13,10,18,14,7,4,20,12,3,19,11,6,17,5,1],"tb":56},{"name":"John Amatangelo","p":"AABABBABBAABBABBABBA","c":[20,19,18,17,3,4,15,9,5,14,2,6,13,16,8,7,12,1,11,10],"tb":35},{"name":"Dave Marchetti","p":"BBBAAABBABABAAAAABAA","c":[16,5,18,1,19,3,2,7,17,9,8,6,4,15,14,13,20,10,12,11],"tb":52},{"name":"Rob Haggarty","p":"BABAABBAABABAABBBAAA","c":[2,7,8,1,20,3,4,6,15,9,11,5,13,12,14,16,17,10,18,19],"tb":55},{"name":"Jack Gamble","p":"BBBAABAABBABABABAABB","c":[20,12,10,1,5,6,2,3,7,9,11,4,8,16,17,18,19,13,14,15],"tb":53},{"name":"Andrew Zotter","p":"BABBAABAAABBBAAABBBA","c":[11,13,18,15,7,2,10,12,3,4,14,6,20,16,1,19,17,9,8,5],"tb":56},{"name":"Stephanie Hnatiuk","p":"ABBAAABBBBAABABAAABA","c":[4,2,3,1,16,15,9,8,20,19,18,17,6,5,7,10,11,12,13,14],"tb":46},{"name":"Teresa Causin","p":"BABAABAAABABBABBABAA","c":[6,20,8,11,9,13,12,17,7,19,18,16,14,5,4,3,15,1,2,10],"tb":52},{"name":"Jay Kirn","p":"AAAAABBAAAABAAAAAAAA","c":[1,13,12,14,7,2,6,3,8,20,19,4,18,11,5,17,16,9,15,10],"tb":52},{"name":"John Marshall","p":"BABBAABAAABBABABBABA","c":[10,8,18,5,17,7,19,4,20,11,3,16,2,14,1,6,13,9,12,15],"tb":51},{"name":"Larry Miller","p":"AABBBAABBBBABABBABAB","c":[20,1,19,2,18,3,17,4,16,5,15,6,14,7,13,8,12,9,11,10],"tb":42},{"name":"Harvey Reynolds","p":"AABAAABAAABBABAABABA","c":[12,6,11,4,9,10,17,1,7,8,15,19,3,13,16,2,14,5,18,20],"tb":48},{"name":"Grant Hohlbein","p":"BBBAAABABBBBABBBAABB","c":[4,1,18,17,20,5,6,19,2,7,8,9,10,11,16,15,3,12,14,13],"tb":55},{"name":"Abby Vaughn","p":"ABBBAABABBBAABBBBABB","c":[1,13,6,2,5,12,14,11,10,15,4,9,20,8,16,19,3,7,18,17],"tb":52},{"name":"Matt Vaughn","p":"BBBAAABABBAAAAABBABA","c":[17,3,7,20,18,12,5,15,2,6,16,13,19,9,14,8,4,11,10,1],"tb":52},{"name":"Cooper Cameron","p":"BABBABBBABBBAABBABAB","c":[1,5,20,7,10,4,2,9,16,8,18,11,6,14,15,17,13,3,12,19],"tb":39},{"name":"William Russell","p":"AABAABBABBAABBBAABAB","c":[5,9,4,8,14,2,13,19,7,6,11,20,10,1,12,18,15,16,17,3],"tb":54},{"name":"Jack Warren","p":"AAAAAABBAAAAABAAAAAA","c":[11,15,4,8,6,10,18,1,3,5,7,9,17,20,14,12,2,13,16,19],"tb":55},{"name":"Blake Herzog","p":"BBBAABBABBBBAAAAAAAB","c":[19,5,1,20,7,8,9,2,4,3,10,6,18,15,11,14,16,17,13,12],"tb":48},{"name":"Vicki Hnatiuk","p":"ABBABBABABBABAAAABBA","c":[4,2,3,1,13,14,6,7,8,9,16,17,18,19,20,11,12,5,10,15],"tb":37},{"name":"Steve Marquis","p":"AABAAAABAABAAAAAABAA","c":[5,6,9,1,15,4,19,7,3,8,14,12,20,11,2,18,17,10,16,13],"tb":57},{"name":"Curtis Carlson","p":"BABAAABBBBBBBAAAAABB","c":[19,14,17,1,20,4,11,3,2,6,16,7,12,13,9,10,15,8,18,5],"tb":52},{"name":"Dale Bauer","p":"BABAAABAABBBABAABAAA","c":[7,12,8,11,20,6,18,10,15,3,19,14,2,13,5,1,16,9,17,4],"tb":56},{"name":"Darian Russ's","p":"BBBBAABBAABBAABBBBAA","c":[14,15,4,3,2,1,13,12,16,17,5,20,6,7,8,18,19,11,9,10],"tb":49},{"name":"Ken Grund","p":"AAAAAAAAABBBABAAABAB","c":[8,16,1,20,11,7,18,3,10,5,2,12,13,15,9,19,17,14,4,6],"tb":47},{"name":"Mark Kralowski","p":"BBBAAAABBAAAABAABAAB","c":[16,3,18,20,17,15,9,5,4,14,13,12,11,2,8,7,19,10,6,1],"tb":45},{"name":"Chris Simonson","p":"BABAABBAAABBBBBBBBBA","c":[18,17,19,20,16,3,8,15,14,9,6,2,4,7,12,11,10,1,13,5],"tb":52},{"name":"Mike Tait","p":"BBAAAABBBBABBABABABB","c":[12,7,10,4,1,5,13,9,11,6,3,15,2,8,14,16,20,18,19,17],"tb":36},{"name":"Jeanne Reynolds","p":"BABAABAAAAABAAABBAAA","c":[3,7,9,2,13,4,1,6,15,14,17,19,20,16,5,8,11,10,12,18],"tb":54},{"name":"Tina Fisher","p":"BABAAABAAABBAAAAABBA","c":[3,4,14,1,17,2,9,8,19,5,13,15,18,6,16,11,12,7,10,20],"tb":52},{"name":"Tom T","p":"BBBBABABABABABBBABAA","c":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"tb":56},{"name":"Elliott Walter","p":"AABAAABAAABBBBBBBBBB","c":[5,7,18,1,11,6,19,15,17,16,12,20,3,14,8,9,13,2,10,4],"tb":51},{"name":"Pebble Creek Pro","p":"BBBAAABABBBAABABBAAA","c":[2,6,3,1,10,12,4,13,5,11,7,8,14,9,15,16,17,18,19,20],"tb":56},{"name":"Pete Karsten","p":"AABAABABAABBAAAABABB","c":[13,14,15,16,1,2,3,12,4,17,5,6,7,8,19,11,18,10,9,20],"tb":53},{"name":"Rachel","p":"BBAAABBBBAABABABAAAB","c":[16,3,2,1,4,6,10,11,9,5,7,19,8,12,13,14,15,18,17,20],"tb":51},{"name":"Callie O'Brien","p":"AABAAABABABAABBAAABA","c":[4,12,1,6,11,15,18,7,2,14,10,19,9,3,16,8,5,13,20,17],"tb":53},{"name":"Captain Marvel","p":"BBBAAABBBBBAAABAAABB","c":[2,8,11,1,7,3,12,19,16,4,15,17,13,20,5,6,10,18,14,9],"tb":47},{"name":"Dwight Martindale","p":"BBBAAABAABBAAAAAABAA","c":[20,6,16,7,8,4,5,19,17,9,15,1,14,18,10,13,12,3,11,2],"tb":52},{"name":"Eric Knaus","p":"BABAAABAAAAAAAABBAAB","c":[13,2,1,5,14,15,16,20,6,10,19,18,9,3,11,4,8,12,7,17],"tb":57},{"name":"Julie Vaughn","p":"BAAAAAABAAABABAABABB","c":[15,16,6,3,7,1,12,17,13,4,18,10,2,19,14,11,8,5,20,9],"tb":45},{"name":"Luca Marchetti","p":"AAAAAABBAAABBBBAABAA","c":[4,3,2,1,7,12,13,14,16,17,18,8,15,19,11,6,20,5,10,9],"tb":51},{"name":"Dean Eiden","p":"BABAAABAAAABAAAAAAAA","c":[1,20,16,3,13,4,18,9,10,6,15,19,8,12,5,7,14,2,17,11],"tb":51},{"name":"Leo Warren","p":"BABAAABBAABBABBBBABA","c":[6,14,7,10,13,9,18,8,5,3,11,2,17,20,15,12,4,1,16,19],"tb":52},{"name":"Coney Bob","p":"BABAABBBBBBBABBBBBAA","c":[18,16,17,1,10,2,5,3,11,6,12,4,20,15,7,14,19,13,9,8],"tb":53},{"name":"Allen Kozlowski","p":"BBBAAABABBAAAAAAAAAA","c":[3,6,7,4,5,18,15,2,14,13,12,11,20,9,1,17,8,16,10,19],"tb":52},{"name":"John Zotter","p":"BABAABABAABBBBABAABA","c":[12,19,13,1,9,2,6,8,11,5,4,17,3,10,15,16,18,7,20,14],"tb":56},{"name":"Rob Eberly","p":"BABAAABAAABBABBBAABB","c":[20,10,1,2,11,9,16,17,8,7,14,19,15,18,6,5,13,12,4,3],"tb":53},{"name":"Don Miller","p":"BABAABAAABAABABABAAB","c":[19,17,1,10,2,9,12,16,3,11,8,18,6,7,20,13,4,14,15,5],"tb":52},{"name":"Phil Karmo","p":"BBAABAABABBABAAAAABA","c":[2,5,6,11,1,7,8,9,10,3,19,20,18,12,17,4,16,13,15,14],"tb":52},{"name":"Bob Carson","p":"BABAABBABBAAABBAABAA","c":[20,2,5,15,4,6,7,16,3,1,8,17,9,10,11,19,18,12,14,13],"tb":50},{"name":"Melissa Herzog","p":"AABABAABBABBABAAAABB","c":[10,12,15,8,9,13,14,11,7,6,5,4,16,17,18,19,3,20,2,1],"tb":52},{"name":"Lori Webb","p":"BABBAABBBAABAAABAABA","c":[20,17,10,4,6,12,13,7,1,11,2,16,5,18,15,9,8,14,19,3],"tb":42},{"name":"Matt Cameron","p":"BBAABABBBBAAAABBABAA","c":[2,4,6,8,10,12,14,16,18,20,19,17,15,13,11,9,7,5,3,1],"tb":43},{"name":"Lisa Haggarty","p":"ABABBAABBABABBAAABBB","c":[2,3,4,1,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"tb":47},{"name":"Dwayne","p":"BABAABBBABAABBBAAABB","c":[20,18,3,1,6,4,7,5,13,16,11,10,15,17,9,19,14,2,12,8],"tb":56},{"name":"Tom Amatangelo","p":"BAAABAABBABBAAAAAAAB","c":[2,16,8,13,3,10,15,4,20,1,11,6,14,9,5,17,19,12,7,18],"tb":55},{"name":"Travis","p":"BABAAAAAABBBAAABBABA","c":[20,2,1,13,6,7,8,9,19,4,12,18,10,17,11,15,3,16,14,5],"tb":51},{"name":"Tyler Cameron","p":"BBBAAABABBAAAAAAAAAA","c":[13,2,1,3,4,5,6,7,20,8,9,19,10,11,12,14,18,17,16,15],"tb":54},{"name":"Rob Jelco","p":"AAABBAABBAAABBAABAAA","c":[2,6,3,1,5,4,7,8,9,10,13,17,11,12,18,19,14,15,16,20],"tb":56},{"name":"Bob Ellis","p":"BABAAAABABABAABAAAAA","c":[18,19,20,1,6,2,3,4,7,8,9,10,17,11,5,16,15,14,13,12],"tb":49},{"name":"Susan Goodwill","p":"BBBABAABABABAABAABAB","c":[7,6,5,4,3,2,1,11,16,8,9,10,20,19,18,17,15,14,13,12],"tb":42},{"name":"Kevin Thomas","p":"BABAAABAAAABABABAABB","c":[16,6,7,1,5,17,20,4,15,14,8,9,18,2,11,19,12,10,3,13],"tb":52},{"name":"Wingnut","p":"AABABABABBAABBAABABA","c":[2,12,8,1,3,13,18,7,20,14,4,10,19,11,5,17,15,6,9,16],"tb":45},{"name":"Rose Amatangelo","p":"BBBABAABAABABABAAAAB","c":[7,1,9,15,3,19,16,2,8,14,6,11,12,17,20,4,10,5,18,13],"tb":55},{"name":"Sean Rice","p":"BABABABBABABABBAABAB","c":[20,10,15,19,11,12,9,16,5,18,13,8,7,1,6,14,17,4,3,2],"tb":53},{"name":"Kenzie Karsten","p":"BABABABAAABBAAAAAAAA","c":[3,18,20,19,16,8,10,12,13,5,11,4,17,7,9,6,14,1,15,2],"tb":52},{"name":"Ernine Gamble","p":"BABABABABBABBBAABBAB","c":[5,1,7,11,12,15,6,14,16,17,20,10,9,8,18,19,13,2,3,4],"tb":51},{"name":"Randy Bird","p":"BABABABABAAABAABAAAA","c":[9,2,1,17,3,4,5,6,8,7,16,15,11,14,12,13,20,19,10,18],"tb":58},{"name":"Mike Warren","p":"BABABABBBBBBABAAAABA","c":[15,1,2,9,3,8,17,14,4,13,5,12,19,18,10,6,7,11,16,20],"tb":50}],"seed":{"1":{"st":"final","sa":31,"sb":21,"w":"A","detail":"Final"},"2":{"st":"final","sa":24,"sb":25,"w":"B","detail":"Final"},"3":{"st":"final","sa":44,"sb":18,"w":"A","detail":"Final"},"4":{"st":"final","sa":35,"sb":33,"w":"B","detail":"Final"},"5":{"st":"final","sa":41,"sb":23,"w":"A","detail":"Final"},"6":{"st":"final","sa":35,"sb":50,"w":"B","detail":"Final"}}}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('pool-data').textContent);
+const G=D.games,E=D.entries,N=E.length,NG=G.length;
+const PRIZE={1:400,2:200,3:150,4:125,5:100,6:50},PAID=6;
+const TBG=20,TB_TOT=52.5; // tiebreaker: closest guess to the total points in game 20, over or under
+// every pick is a team plus its number on the pool sheet; side A is always the favorite
+const spr=(g,s)=>(s==='A'?'−':'+')+g.ln,ats=(g,s)=>(s==='A'?g.a:g.b)+' '+spr(g,s);
+const covering=(g,r)=>r.sa-r.sb>g.ln?'A':'B';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+const pct=x=>x<0.005&&x>0?'<1%':x>0.995&&x<1?'>99%':Math.round(x*100)+'%';
+const money=x=>'$'+(x>=10?Math.round(x):x.toFixed(2));
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+G.forEach(g=>{const[y,m,d]=g.date.split('-').map(Number),[h,mi]=g.t.split(':').map(Number);
+ g.ko=Date.UTC(y,m-1,d,h+5,mi);g.day=DAYS[new Date(Date.UTC(y,m-1,d)).getUTCDay()]+' '+MON[m-1]+' '+d;
+ g.time=((h+11)%12+1)+':'+String(mi).padStart(2,'0')+(h<12?' AM':' PM')+' ET'});
+const pick=E.map(e=>Uint8Array.from(e.p,ch=>ch==='A'?1:0));
+let live={},updatedAt=null,fails=0;
+let me=-1,whatIf={},view='all',q='',open=new Set(),sim=null,gview='live',gopen=new Set(),sortK='place',sortD=1;
+const VIEWS=['all','games','sim','me'];
+try{const v=localStorage.getItem('holidaypool-view');if(VIEWS.includes(v))view=v;me=E.findIndex(e=>e.name===localStorage.getItem('holidaypool-me'))}catch(e){}
+
+function results(){const r={...D.seed};for(const k in live)if(live[k])r[k]=live[k];return r}
+function winners(wi){const R=results();return G.map(g=>(wi&&whatIf[g.n])||(R[g.n]&&R[g.n].st==='final'?R[g.n].w:null))}
+
+function compute(W){
+ const rows=E.map((e,k)=>{let pts=0,cor=0,lost=0,rem=0;
+  for(let i=0;i<NG;i++){const c=e.c[i],w=W[i];if(!w)rem+=c;else if(e.p[i]===w){pts+=c;cor++}else lost+=c}
+  return{k,e,pts,cor,lost,rem,max:pts+rem}});
+ rows.forEach(r=>{r.place=1+rows.filter(o=>o.pts>r.pts).length;r.tie=rows.some(o=>o!==r&&o.pts===r.pts)});
+ return rows.sort((a,b)=>a.place-b.place||a.e.name.localeCompare(b.e.name));
+}
+
+// Same random draws every time, so odds only move when results or picks change, and every device agrees.
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// Plays out the games left. With 14 or fewer left it goes through every combination, weighted by its chance.
+const DRAWS=16384;
+function tieRanks(){ // order of all entries by tiebreaker for each possible total; equal guesses are split at random
+ const rnd=rng(20261225),V=8,t=[];
+ for(let tot=0;tot<=160;tot++)t.push(Array.from({length:V},()=>{const x=E.map(e=>(e.tb==null?1e6:Math.abs(tot-e.tb))+rnd()*.01),
+  o=E.map((_,k)=>k).sort((a,b)=>x[a]-x[b]),r=new Uint8Array(N);o.forEach((k,p)=>r[k]=p);return r}));
+ return t}
+let TR=null;
+function runSim(W){
+ TR=TR||tieRanks();
+ const R=results(),und=[],rnd=rng(20261215);for(let i=0;i<NG;i++)if(!W[i])und.push(i);
+ const base=E.map(e=>{let s=0;for(let i=0;i<NG;i++)if(W[i]&&e.p[i]===W[i])s+=e.c[i];return s});
+ const U=und.length,exact=U<=14,n=exact?1<<U:DRAWS,reps=exact?Math.ceil(DRAWS/n):1;
+ const first=new Float64Array(N),topP=new Float64Array(N),ev=new Float64Array(N);
+ // prize finishes for every entry, split by who covered each undecided game: [game][side][entry]
+ const cond=und.map(()=>[new Float64Array(N),new Float64Array(N)]),condN=und.map(()=>[0,0]);
+ const best=new Array(N).fill(N+1),worst=new Array(N).fill(0),bestO=[],worstO=[];
+ const tb=R[TBG],tbDone=tb&&tb.st==='final';
+ const gain=und.map(i=>[0,1].map(a=>Float64Array.from(E,(e,k)=>pick[k][i]===a?e.c[i]:0)));
+ const sc=new Float64Array(N),key=new Float64Array(N);let sum=0;
+ for(let s=0;s<n;s++){
+  sc.set(base);let w=1;const out=new Uint8Array(U);
+  for(let u=0;u<U;u++){const pA=G[und[u]].pA,a=exact?s>>u&1:rnd()<pA?1:0;out[u]=a;if(exact)w*=a?pA:1-pA;const d=gain[u][a];for(let k=0;k<N;k++)sc[k]+=d[k]}
+  w/=reps;
+  for(let q=0;q<reps;q++){
+   const tot=tbDone?tb.sa+tb.sb:Math.max(6,Math.min(160,Math.round(TB_TOT+13*gauss(rnd)))),tr=TR[Math.min(160,tot)][(s+q)&7];
+   for(let k=0;k<N;k++)key[k]=(1000-sc[k])*65536+tr[k]*256+k;
+   key.sort();sum+=w;
+   first[key[0]&255]+=w;
+   for(let p=0;p<PAID;p++){const k=key[p]&255;topP[k]+=w;ev[k]+=w*PRIZE[p+1];for(let u=0;u<U;u++)cond[u][out[u]][k]+=w}
+   for(let u=0;u<U;u++)condN[u][out[u]]+=w;
+  }
+  let pl=1;for(let p=0;p<N;p++){const k=key[p]&255;if(p&&sc[k]<sc[key[p-1]&255])pl=p+1;
+   if(pl<best[k]){best[k]=pl;bestO[k]=out}if(pl>worst[k]){worst[k]=pl;worstO[k]=out}}
+ }
+ if(!exact)finishRange(base,und,best,worst,bestO,worstO);
+ const f=x=>Array.from(x,v=>v/sum);
+ return{first:f(first),topP:f(topP),ev:f(ev),und,cond,condN,best,worst};
+}
+// Best and worst place each entry can still reach when there are too many combinations to try them all:
+// improves on the luckiest and unluckiest simulated results.
+function finishRange(base,und,best,worst,bestO,worstO){
+ const U=und.length,pts=und.map(i=>[0,1].map(a=>E.map((e,k)=>pick[k][i]===a?e.c[i]:0)));
+ const climb=(k,dir,o)=>{o=Array.from(o);const sc=base.map((b,j)=>{for(let u=0;u<U;u++)b+=pts[u][o[u]][j];return b});
+  const val=u=>{const d=u<0?null:pts[u][1-o[u]],c=u<0?null:pts[u][o[u]],m=u<0?sc[k]:sc[k]+d[k]-c[k];let n=0,gap=0;
+   for(let j=0;j<N;j++){const x=(u<0?sc[j]:sc[j]+d[j]-c[j])-m;if(x>0){n++;gap+=dir>0?x:0}else if(dir<0&&j!==k)gap+=x-1}return dir*(n*1e6+gap)};
+  let cur=val(-1);for(;;){let bu=-1,bv=cur;for(let u=0;u<U;u++){const v=val(u);if(v<bv){bv=v;bu=u}}
+   if(bu<0)break;const d=pts[bu][1-o[bu]],c=pts[bu][o[bu]];for(let j=0;j<N;j++)sc[j]+=d[j]-c[j];o[bu]=1-o[bu];cur=bv}
+  let n=0;for(let j=0;j<N;j++)if(sc[j]>sc[k])n++;return n+1};
+ for(let k=0;k<N;k++){const mine=und.map(i=>pick[k][i]),none=mine.map(a=>1-a);
+  for(const o of[mine,bestO[k]])if(best[k]>1)best[k]=Math.min(best[k],climb(k,1,o));
+  for(const o of[none,worstO[k]])if(worst[k]<N)worst[k]=Math.max(worst[k],climb(k,-1,o))}
+}
+const sims=new Map(),simWait=new Set();
+const simId=W=>{const s=results()[TBG];return W.join(',')+(s&&s.st==='final'?'|'+(s.sa+s.sb):'')};
+function simFor(W){const id=simId(W);if(sims.has(id))return sims.get(id);
+ if(!simWait.has(id)){simWait.add(id);setTimeout(()=>{simWait.delete(id);if(id!==simId(winners())&&id!==simId(winners(true)))return;
+  if(sims.size>30)sims.clear();sims.set(id,runSim(W));render()},30)}
+ return null}
+// A percentage that never says 0% or 100% while the other outcome is still possible.
+function odds(s,k,top){const x=(top===1?s.first:s.topP)[k];
+ if(s.und.length){if(x===0&&s.best[k]<=top)return'<1%';if(x===1&&s.worst[k]>top)return'>99%'}return pct(x)}
+function gauss(rnd){let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+
+function nextGame(W){const now=Date.now(),R=results();return G.find(g=>!W[g.n-1]&&!R[g.n]&&g.ko>now)}
+const liveGames=()=>{const R=results();return G.filter(g=>R[g.n]&&R[g.n].st==='in')};
+function goToGame(n){view='games';gview='live';try{localStorage.setItem('holidaypool-view',view)}catch(e){}render();
+ const el=document.querySelector(`[data-gopen="${n}"]`);if(el){el.scrollIntoView({block:'start'});el.focus({preventScroll:true})}}
+
+function render(){
+ const W=winners(),rows=compute(W),done=W.filter(Boolean).length;
+ sim=simFor(W);
+ // hero
+ const top=rows.filter(r=>r.place===1);
+ const ng=nextGame(W);
+ $('hero').innerHTML=`<div class="board">${rows.slice(0,PAID).map(r=>`<div class="lead"><div class="pl num">${r.tie?'T-':''}${ord(r.place)}</div><div class="pts num">${r.pts}<small class="u">pts</small></div><div class="nm">${esc(r.e.name)}</div><div class="sub"><b>${r.cor} of ${done}</b> covered</div><div class="sub">Max ${r.max} · ${sim?odds(sim,r.k,PAID)+' for top 6':'running odds…'}</div></div>`).join('')}</div>
+ <div class="lives">${liveGames().map(g=>{const r=results()[g.n];return`<button class="livebtn" data-live="${g.n}"><span class="lr"><span class="lv">Live now</span><span>${esc(g.a)} <b>${r.sa}</b></span><span>${esc(g.b)} <b>${r.sb}</b></span><span class="lt">${esc(r.detail||'')} · ${esc(ats(g,covering(g,r)))} covering</span><span class="go">See game ›</span></span>${me<0?'':`<span class="mypk">Your pick: <b>${esc(ats(g,E[me].p[g.n-1]))}</b> for ${E[me].c[g.n-1]} ${E[me].c[g.n-1]===1?'pt':'pts'}, ${covering(g,r)===E[me].p[g.n-1]?'covering now':'not covering'}</span>`}</button>`}).join('')}</div><div class="status"><span><b>${done===0?'No games final yet':done===NG?'All '+NG+' games final':'After '+done+' of '+NG+' games'}</b></span>${fails>1||(fails&&!updatedAt)?`<span><i class="dot off"></i>Can’t reach live scores right now${updatedAt?', last checked '+esc(fmtAgo(updatedAt)):''}. Trying again…</span>`:''}${ng?`<span>Next: ${esc(ats(ng,'A'))} vs ${esc(ng.b)}, ${ng.day} ${ng.time}</span>`:''}${rows[PAID].place===rows[PAID-1].place?`<span>${rows.filter(r=>r.place===rows[PAID-1].place).length} entries are tied for ${ord(rows[PAID-1].place)}</span>`:''}<span>${N} entries · pays $400 / $200 / $150 / $125 / $100 / $50</span></div>`;
+ $('hero').querySelectorAll('[data-live]').forEach(b=>b.onclick=()=>goToGame(+b.dataset.live));
+ VIEWS.forEach(v=>{$('sec-'+v).hidden=v!==view;$('v-'+v).setAttribute('aria-pressed',v===view)});
+ $('q').hidden=view!=='all';
+ $('whobar').classList.toggle('on',me>=0);$('who-lb').textContent=me<0?'Select your entry':'Your entry';
+ const mr=rows.find(r=>r.k===me);
+ $('who-info').innerHTML=mr?`<div class="mystats"><span><b>${mr.tie?'T-':''}${ord(mr.place)}</b>of ${N}</span><span><b>${mr.pts}</b>pts</span><span><b>${mr.max}</b>max possible</span><span><b>${sim?odds(sim,me,PAID):'…'}</b>chance of top 6</span><span><b>${sim?odds(sim,me,1):'…'}</b>odds to win it all</span></div>${view==='sim'?'<div class="barnote">These are the real standings. Your simulated numbers are below.</div>':''}`:'See your row highlighted in the standings, your picks on every game, your own odds and your stats. This device will remember your choice.';
+ if(view==='all')renderAll(rows,W);else if(view==='sim')renderSim();else if(view==='me')renderMe(rows,W);else renderGames(W);
+}
+function fmtAgo(t){const d=new Date(t);if(isNaN(d))return'';const m=Math.round((Date.now()-d)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':d.toLocaleDateString()}
+
+function chips(e,W){return`<div class="chips">${G.map((g,i)=>{const w=W[i],t=ats(g,e.p[i]);return`<span class="chip ${w?(w===e.p[i]?'w':'l'):''}" title="${esc(g.bowl)}">${esc(t)} · ${e.c[i]}</span>`}).join('')}</div>`}
+
+const COLS=[['place','Place'],['name','Entry'],['pts','Points'],['cor','Covered',1],['max','Max'],['lost','Lost',1],['topP','Top 6'],['win','Win',1]];
+function renderAll(rows,W){
+ const ql=q.trim().toLowerCase();
+ let html=`<h2>Standings</h2><p class="note">Tap any entry to see its picks. A pick earns its points only if that team covers the spread on the pool sheet. Max is current points plus every point still in play. Top 6 pays.</p>
+ <div><table class="stand"><thead><tr>${COLS.map(([k,l,h])=>`<th class="${h?'hide-s':''}" aria-sort="${sortK===k?(sortD>0?'ascending':'descending'):'none'}"><button class="sortb" data-sort="${k}">${l}${sortK===k?(sortD>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>`;
+ const sv=(r,k)=>k==='name'?r.e.name.toLowerCase():k==='topP'?(sim?sim.topP[r.k]:0):k==='win'?(sim?sim.first[r.k]:0):r[k];
+ if(sortK!=='place')rows=[...rows].sort((a,b)=>{const x=sv(a,sortK),y=sv(b,sortK);return(x<y?-1:x>y?1:0)*sortD||a.place-b.place});
+ rows.forEach((r,ix)=>{const e=r.e;if(ql&&!e.name.toLowerCase().includes(ql))return;
+  const cut=!ql&&sortK==='place'&&rows[ix+1]&&r.place<=PAID&&rows[ix+1].place>PAID;
+  html+=`<tr class="row ${r.k===me?'you':''} ${r.place<=PAID?'money':''} ${cut?'cutline':''}" data-k="${r.k}" tabindex="0"><td class="pl">${r.tie?'T-':''}${r.place}</td><td>${esc(e.name)}${r.k===me?'<span class="tag">You</span>':''}${r.place===1&&W.some(Boolean)?'<span class="tag g">Leader</span>':''}</td><td><span class="bigp">${r.pts}</span></td><td class="hide-s">${r.cor}</td><td>${r.max}</td><td class="hide-s">${r.lost}</td><td>${sim?odds(sim,r.k,PAID):'…'}</td><td class="hide-s">${sim?odds(sim,r.k,1):'…'}</td></tr>`;
+  if(open.has(r.k))html+=`<tr class="detail"><td colspan="8"><b>${esc(e.name)}</b> · tiebreaker ${e.tb??'none'} · ${sim?`best possible finish ${ord(sim.best[r.k])}, worst ${ord(sim.worst[r.k])} · expected winnings ${money(sim.ev[r.k])}`:''}${chips(e,W)}</td></tr>`});
+ html+='</tbody></table></div>';
+ $('sec-all').innerHTML=html;
+ $('sec-all').querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=(k==='place'||k==='name'||k==='lost')?1:-1}render()});
+ $('sec-all').querySelectorAll('tr.row').forEach(tr=>{const t=()=>{const k=+tr.dataset.k;open.has(k)?open.delete(k):open.add(k);render()};tr.onclick=t;tr.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();t()}}});
+}
+
+function rootFor(sim,set){
+ let html=`<h2>Who to root for</h2><p class="note">The remaining games that move ${esc(E[me].name)}’s chance of finishing in the top 6 the most${set?', given the winners you picked above':''}. Swings under half a point are left out.</p>`;
+ if(!sim)return html+'<p class="note">Running the numbers…</p>';
+ const e=E[me],list=sim.und.map((i,u)=>{const p=a=>sim.condN[u][a]?sim.cond[u][a][me]/sim.condN[u][a]:0;return{g:G[i],i,s:p(1)-p(0)}})
+  .filter(x=>Math.abs(x.s)>=.005).sort((x,y)=>Math.abs(y.s)-Math.abs(x.s)).slice(0,14);
+ if(!sim.und.length)return html+'<p class="note">Every game is decided, so there’s nothing left to root for.</p>';
+ if(!list.length)return html+'<p class="note">No single game moves this entry’s top-6 chance by half a point or more right now.</p>';
+ const mx=Math.abs(list[0].s);
+ return html+'<div class="root">'+list.map(({g,i,s})=>`<div class="rg"><div class="gm">${esc(g.a)} vs ${esc(g.b)}<small>${esc(g.bowl)} · ${g.day} ${g.time}</small></div><div class="who"><b>${esc(ats(g,s>0?'A':'B'))}</b> +${(Math.abs(s)*100).toFixed(1)} pts of top-6 odds<br><small>picked ${esc(ats(g,e.p[i]))} for ${e.c[i]}</small><span class="sw" style="width:${Math.abs(s)/mx*100}%"></span></div></div>`).join('')+'</div>';
+}
+
+function gameDetail(g,W,fin){
+ const i=g.n-1,Wb=fin?W.map((w,j)=>w&&j!==i&&G[j].ko<g.ko?w:null):W,before=[];compute(Wb).forEach(r=>before[r.k]=r);
+ let after=null;if(fin){const Wa=Wb.slice();Wa[i]=W[i];after=[];compute(Wa).forEach(r=>after[r.k]=r)}
+ const pl=r=>(r.tie?'T-':'')+ord(r.place);
+ const col=side=>{const ks=E.map((e,k)=>k).filter(k=>E[k].p[i]===side).sort((a,b)=>(after||before)[a].place-(after||before)[b].place||E[b].c[i]-E[a].c[i]);
+  const won=fin&&W[i]===side,nm=ats(g,side);
+  let h=`<div><h4 class="${won?'w':''}">${esc(nm)} ${won?'✓ covered':''} <small>· ${ks.length} ${ks.length===1?'entry':'entries'}</small></h4><div class="pr h"><span>Entry</span><span>Pts</span>${fin?'<span>Before</span><span>After</span><span>Move</span>':'<span>Place now</span>'}</div>`;
+  ks.forEach(k=>{const e=E[k],b=before[k];let p=pl(b);
+   if(after){const a=after[k],d=b.place-a.place;p=`${pl(b)}</span><span>${pl(a)}</span><span>${d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:'–'}`}
+   h+=`<div class="pr ${k===me?'f':''}"><span>${esc(e.name)}</span><span>${e.c[i]}</span><span>${p}</span></div>`});
+  return h+(ks.length?'':'<p class="note">Nobody.</p>')+'</div>'};
+ return`<div class="gd ${fin?'fin':''}">${col('A')}${col('B')}</div>`;
+}
+function renderGames(W){
+ const R=results();const isFin=g=>R[g.n]&&R[g.n].st==='final',nf=G.filter(isFin).length;
+ let html=`<h2>Games</h2><div class="seg sub" role="group" aria-label="Which games"><button data-gv="live" aria-pressed="${gview==='live'}">Not Complete (${NG-nf})</button><button data-gv="done" aria-pressed="${gview==='done'}">Complete (${nf})</button></div><p class="note">Each team is shown with its number on the pool sheet. Pool split is how many of the ${N} entries took each side, with their average confidence. Tap a game to see who picked each side${gview==='done'?' and how their place changed. Most recent first.':' and where they stand now.'}</p>`,day='';
+ const list=gview==='done'?G.filter(isFin).sort((a,b)=>b.ko-a.ko):G.filter(g=>!isFin(g));
+ if(!list.length)html+=`<p class="note">${gview==='done'?'No games are final yet.':'Every game is final.'}</p>`;
+ list.forEach(g=>{const i=g.n-1,r=R[g.n],w=W[i],fin=r&&r.st==='final',inn=r&&r.st==='in';
+  if(g.day!==day){day=g.day;html+=`<div class="day">${g.day}</div>`}
+  let na=0,ca=0,cb=0;E.forEach(e=>{if(e.p[i]==='A'){na++;ca+=e.c[i]}else cb+=e.c[i]});const nb=N-na;
+  const tm=(t,side,sc)=>`<div class="tm ${w===side?'won':''}"><span>${esc(t)}</span><b>${sc??''}</b></div>`;
+  const op=gopen.has(g.n);
+  html+=`<div class="game" data-gopen="${g.n}" tabindex="0" role="button" aria-expanded="${op}"><div><div class="meta">${g.n}. ${esc(g.bowl)} · ${g.time} · ${esc(g.tv)}${inn?` · <span class="live">Live ${esc(r.detail||'')}, ${esc(ats(g,covering(g,r)))} covering</span>`:''}${fin?' · Final, <b>'+esc(ats(g,w))+' covered</b>':''} · <span class="more">${op?'Hide picks ▲':'Who picked whom ▼'}</span></div>
+   <div class="teams">${tm(ats(g,'A'),'A',r&&(fin||inn)?r.sa:null)}${tm(ats(g,'B'),'B',r&&(fin||inn)?r.sb:null)}</div>
+   ${me<0?'':`<div class="mine">Your pick: <b>${esc(ats(g,E[me].p[i]))}</b> for ${E[me].c[i]} pts${!w?'':w===E[me].p[i]?` <span class="ok">✓ +${E[me].c[i]}</span>`:' <span class="no">✗ 0</span>'}</div>`}</div>
+   <div class="split">${na} took ${esc(ats(g,'A'))} (avg ${na?Math.round(ca/na):0}) · ${nb} took ${esc(ats(g,'B'))} (avg ${nb?Math.round(cb/nb):0})<div class="bar2"><i style="width:${na/N*100}%"></i><u></u></div>${g.mk==null?'':`<b class="spr">Line on Dec 24: ${esc(g.mk>0?g.a:g.b)} −${Math.abs(g.mk)}</b><br>${g.pA===.5?'Even chance either side covers the pool number':esc(ats(g,g.pA>.5?'A':'B'))+' has about a '+Math.round(Math.max(g.pA,1-g.pA)*100)+'% chance to cover'}`}</div>${op?gameDetail(g,W,fin):''}</div>`});
+ $('sec-games').innerHTML=html;
+ $('sec-games').querySelectorAll('[data-gopen]').forEach(d=>{const t=()=>{const n=+d.dataset.gopen;gopen.has(n)?gopen.delete(n):gopen.add(n);render()};
+  d.onclick=ev=>{if(ev.target.closest('input,button,.gd'))return;t()};d.onkeydown=ev=>{if(ev.target===d&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();t()}}});
+ $('sec-games').querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>{gview=b.dataset.gv;render()});
+}
+
+function renderSim(){
+ const R=results(),rem=G.filter(g=>!(R[g.n]&&R[g.n].st==='final'));
+ for(const k in whatIf)if(R[k]&&R[k].st==='final')delete whatIf[k];
+ const W=winners(true),rows=compute(W),byK=[];rows.forEach(r=>byK[r.k]=r);
+ const now=compute(winners()).find(r=>r.k===me),ws=simFor(W);
+ const set=Object.keys(whatIf).length;
+ const prize=r=>{const v=r.place<=PAID?PRIZE[r.place]:0;return v?(r.tie?'up to ':'')+money(v):''};
+ let html=`<p class="note">Pick who covers in any of the ${rem.length} games left and watch the standings change. Games you leave blank count as not played yet. This is just for fun and doesn't change the real standings.</p>
+ <div class="simtop"><span><b>${set}</b> of ${rem.length} picked</span><button class="btn" id="s-fav">All favorites cover</button><button class="btn" id="s-dog">All underdogs cover</button><button class="btn acc" id="s-clr">Reset</button></div>
+ ${me<0?'<p class="note">Select your entry at the top of the page to see your own picks, your simulated place and which games to root for.</p>':`<div class="mini"><div><span>Simulated place</span><b>${byK[me].tie?'T-':''}${ord(byK[me].place)}</b><span>${now.tie?'T-':''}${ord(now.place)} in the real standings</span></div><div><span>Simulated points</span><b>${byK[me].pts}</b><span>max ${byK[me].max}</span></div><div><span>Chance of top 6</span><b>${ws?odds(ws,me,PAID):'…'}</b><span>${sim?odds(sim,me,PAID):'…'} in the real standings</span></div><div><span>Odds to win</span><b>${ws?odds(ws,me,1):'…'}</b><span>${sim?odds(sim,me,1):'…'} in the real standings</span></div><div><span>Best possible finish</span><b>${ws?ord(ws.best[me]):'…'}</b><span>worst possible ${ws?ord(ws.worst[me]):'…'}</span></div></div>`}
+ <div class="simgrid"><div><h3>Remaining games</h3><div class="pane" id="pane-g">${rem.map(g=>{const i=g.n-1;return`<div class="sg"><div><div class="meta">${g.day} · ${esc(g.bowl)}</div></div><div class="pk">${['A','B'].map(s=>`<button data-g="${g.n}" data-s="${s}" aria-pressed="${whatIf[g.n]===s}">${esc(ats(g,s))}</button>`).join('')}</div>${me<0?'':`<div class="ours"><span>Your pick: ${esc(ats(g,E[me].p[i]))} for ${E[me].c[i]}</span></div>`}</div>`}).join('')||'<p class="note">Every game is final.</p>'}</div></div>
+ <div><h3>Simulated standings</h3><div class="pane" id="pane-s"><table class="stand"><thead><tr><th>Place</th><th>Entry</th><th>Points</th><th>Max</th><th>Prize</th></tr></thead><tbody>${rows.map(r=>{const f=r.k===me;return`<tr class="${f?'you':''} ${r.place<=PAID?'money':''}"><td class="pl">${r.tie?'T-':''}${r.place}</td><td>${esc(r.e.name)}${f?'<span class="tag">You</span>':''}</td><td><span class="bigp">${r.pts}</span></td><td>${r.max}</td><td>${prize(r)}</td></tr>`}).join('')}</tbody></table></div><p class="note">Ties share a place here. In the real pool, the closest guess to the Liberty Bowl total settles them.</p></div></div>${me<0?'':rootFor(ws,set)}`;
+ const keep=['pane-g','pane-s'].map(id=>$(id)?.scrollTop||0);
+ $('sim-body').innerHTML=html;
+ ['pane-g','pane-s'].forEach((id,i)=>{if($(id))$(id).scrollTop=keep[i]});
+ $('sec-sim').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const n=b.dataset.g,s=b.dataset.s;whatIf[n]===s?delete whatIf[n]:whatIf[n]=s;render()});
+ $('s-fav').onclick=()=>{rem.forEach(g=>whatIf[g.n]='A');render()};
+ $('s-dog').onclick=()=>{rem.forEach(g=>whatIf[g.n]='B');render()};
+ $('s-clr').onclick=()=>{whatIf={};render()};
+}
+
+// ---- My Stats: four things about the selected entry that the other tabs don't show
+let vs=-1,meHtml='';
+try{vs=E.findIndex(e=>e.name===localStorage.getItem('holidaypool-vs'))}catch(e){}
+const team=(i,side)=>ats(G[i],side),plc=r=>(r.tie?'T-':'')+ord(r.place),pl1=(n,w)=>n+' '+w+(n===1?'':'s');
+const sgn=x=>{const v=Math.abs(x).toFixed(1);return v==='0.0'?'0':(x>0?'+':'−')+v};
+// games already final, in the order they kicked off
+const finished=W=>G.map((g,i)=>i).filter(i=>W[i]).sort((a,b)=>G[a].ko-G[b].ko);
+
+// this entry's place after each finished game
+function journey(W){const part=G.map(()=>null);
+ return finished(W).map(i=>{part[i]=W[i];const r=compute(part).find(r=>r.k===me);return{i,place:r.place,tie:r.tie,pts:r.pts}})}
+
+// right and wrong picks by size of confidence number, for this entry and for the whole pool
+const TIERS=[['High',14,20],['Middle',7,13],['Low',1,6]];
+function tiers(W,ks){return TIERS.map(([,lo,hi])=>{const t={right:0,n:0,won:0,lost:0};
+ for(const k of ks)for(let i=0;i<NG;i++){const c=E[k].c[i];if(!W[i]||c<lo||c>hi)continue;t.n++;if(E[k].p[i]===W[i]){t.right++;t.won+=c}else t.lost+=c}return t})}
+
+// points this entry got from each finished game, less what the average entry got from it
+function calls(W){return finished(W).map(i=>{let s=0,right=0;for(const e of E)if(e.p[i]===W[i]){s+=e.c[i];right++}
+ const ok=E[me].p[i]===W[i];return{i,ok,right,avg:s/N,d:(ok?E[me].c[i]:0)-s/N}})}
+
+// every way the gap between two entries can still move, with its probability
+function duel(W,a,b){const A=E[a],B=E[b];let dist=new Map([[0,1]]),gap=0,hi=0,lo=0;const diff=[],same=[];
+ for(let i=0;i<NG;i++){const d=s=>(A.p[i]===s?A.c[i]:0)-(B.p[i]===s?B.c[i]:0);
+  if(W[i]){gap+=d(W[i]);continue}
+  const x=d('A'),y=d('B');hi+=Math.max(x,y);lo+=Math.min(x,y);
+  if(A.p[i]!==B.p[i])diff.push({i,at:A.c[i]+B.c[i]});else same.push({i,at:Math.abs(A.c[i]-B.c[i])});
+  const nx=new Map();for(const[g,p]of dist){nx.set(g+x,(nx.get(g+x)||0)+p*G[i].pA);nx.set(g+y,(nx.get(g+y)||0)+p*(1-G[i].pA))}dist=nx}
+ let win=0,tie=0;for(const[g,p]of dist)if(gap+g>0)win+=p;else if(gap+g===0)tie+=p;
+ return{gap,hi:gap+hi,lo:gap+lo,win,tie,diff,same}}
+
+function journeyChart(J,W){
+ const w=Math.max(260,$('sec-me').clientWidth),h=w<600?240:300,L=34,R=72,T=12,B=40,n=J.length;
+ const x=j=>n===1?L+(w-L-R)/2:L+8+(w-L-R-8)*j/(n-1),y=p=>T+(h-T-B)*(p-1)/(N-1);
+ const step=Math.ceil(n/Math.max(1,Math.floor((w-L-R)/34))),last=J[n-1];
+ const yt=[1];for(let p=20;p<=N;p+=20)yt.push(p);
+ return`<div class="chart" id="jc"><svg width="${w}" height="${h}" tabindex="0" role="img" aria-label="Your place after each of ${n} finished games. You are now ${plc(last)}. Use the left and right arrow keys to step through the games.">
+ <rect x="${L}" y="${y(1)-6}" width="${w-L-R}" height="${y(6.5)-y(1)+6}" fill="var(--gold)"/>${last.place<18?'':`<text x="${w-R+8}" y="${y(3.5)+3}">Top 6</text>`}
+ ${yt.map(p=>`<line x1="${L}" x2="${w-R}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="${L-8}" y="${y(p)+4}" text-anchor="end">${p}</text>`).join('')}
+ ${J.map((q,j)=>j%step===0?`<text x="${x(j)}" y="${h-B+22}" text-anchor="middle">${j+1}</text>`:'').join('')}
+ <text x="${L+(w-L-R)/2}" y="${h-1}" text-anchor="middle">Games finished</text>
+ <line id="jx" y1="${T-6}" y2="${h-B+4}" stroke="var(--mute)" visibility="hidden"/>
+ <polyline fill="none" stroke="var(--ser)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${J.map((q,j)=>x(j).toFixed(1)+','+y(q.place).toFixed(1)).join(' ')}"/>
+ ${J.map((q,j)=>n<=20||j===n-1?`<circle cx="${x(j)}" cy="${y(q.place)}" r="${j===n-1?6:4}" fill="var(--ser)" stroke="var(--bg)" stroke-width="2"/>`:'').join('')}
+ <circle id="jd" r="7" fill="var(--ser)" stroke="var(--bg)" stroke-width="2" visibility="hidden"/>
+ <text class="now" x="${x(n-1)+12}" y="${y(last.place)+7}">${plc(last)}</text></svg><div class="tip" hidden></div></div>`;
+}
+function wireJourney(J,W){
+ const box=$('jc');if(!box)return;const svg=box.querySelector('svg'),tip=box.querySelector('.tip'),line=svg.querySelector('#jx'),dot=svg.querySelector('#jd');
+ const pts=svg.querySelector('polyline').getAttribute('points').split(' ').map(p=>p.split(',').map(Number)),R=results();let at=-1;
+ const show=j=>{at=j;const[px,py]=pts[j],q=J[j],g=G[q.i],r=R[g.n],e=E[me],ok=e.p[q.i]===W[q.i],was=J[j-1],mv=was?was.place-q.place:0;
+  line.setAttribute('x1',px);line.setAttribute('x2',px);dot.setAttribute('cx',px);dot.setAttribute('cy',py);line.setAttribute('visibility','visible');dot.setAttribute('visibility','visible');
+  tip.innerHTML=`<b>${plc(q)} · ${q.pts} pts</b>${was?(mv>0?`Up ${mv}`:mv<0?`Down ${-mv}`:'No change')+' after game '+(j+1):'After game 1'}<br>${esc(g.a)} ${r.sa}, ${esc(g.b)} ${r.sb}<br>You had ${esc(team(q.i,e.p[q.i]))} for ${e.c[q.i]} <span class="${ok?'ok':'no'}">${ok?'✓ +'+e.c[q.i]:'✗ 0'}</span>`;
+  tip.hidden=false;const w=svg.clientWidth,tw=tip.offsetWidth,left=px+16+tw<=w?px+16:Math.max(0,px-16-tw);
+  tip.style.left=left+'px';tip.style.top=Math.max(0,Math.min(svg.clientHeight-tip.offsetHeight,py-tip.offsetHeight/2))+'px'};
+ const hide=()=>{at=-1;tip.hidden=true;line.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden')};
+ const near=ev=>{const mx=ev.clientX-svg.getBoundingClientRect().left;let b=0;pts.forEach((p,j)=>{if(Math.abs(p[0]-mx)<Math.abs(pts[b][0]-mx))b=j});show(b)};
+ svg.onpointermove=near;svg.onpointerdown=near;svg.onpointerleave=ev=>{if(ev.pointerType==='mouse')hide()};svg.onblur=hide;
+ svg.onkeydown=ev=>{const d={ArrowLeft:-1,ArrowRight:1}[ev.key];if(d){ev.preventDefault();show(Math.max(0,Math.min(J.length-1,at<0?J.length-1:at+d)))}else if(ev.key==='Escape')hide()};
+}
+
+function renderMe(rows,W){
+ const put=html=>{if(html===meHtml&&$('sec-me').firstChild)return false;const open=!!$('sec-me').querySelector('details[open]');meHtml=html;$('sec-me').innerHTML=html;if(open)$('sec-me').querySelector('details')?.setAttribute('open','');return true};
+ if(me<0){put(`<h2>My Stats</h2><p>Select your entry at the top of the page to see:</p><ul><li>your place after every game</li><li>how your high, middle and low point picks are doing</li><li>the picks that helped and hurt you most</li><li>a head to head with any other entry</li></ul>`);return}
+ const e=E[me],J=journey(W),n=J.length,all=E.map((_,k)=>k);
+ let html='<h2>Your pool journey</h2>';
+ if(!n)html+='<p class="note">This starts once the first game is final.</p>';
+ else{
+  const hi=J.reduce((a,b)=>b.place<a.place?b:a),lo=J.reduce((a,b)=>b.place>a.place?b:a);
+  const mv=J.slice(1).map((q,j)=>({i:q.i,d:J[j].place-q.place})),up=mv.reduce((a,b)=>b.d>a.d?b:a,{d:0}),dn=mv.reduce((a,b)=>b.d<a.d?b:a,{d:0});
+  const after=q=>'after '+pl1(J.indexOf(q)+1,'game'),gm=q=>q.d?esc(G[q.i].a)+' vs '+esc(G[q.i].b):'none yet';
+  html+=`<p class="note">Your place after each finished game. First place is at the top and the shaded strip is the top 6. Touch or point at the line for details.</p>
+  <div class="facts"><div><span>Highest place</span><b>${plc(hi)}</b><span>${after(hi)}</span></div><div><span>Lowest place</span><b>${plc(lo)}</b><span>${after(lo)}</span></div><div><span>Biggest climb</span><b>${up.d?pl1(up.d,'place'):'–'}</b><span>${gm(up)}</span></div><div><span>Biggest drop</span><b>${dn.d?pl1(-dn.d,'place'):'–'}</b><span>${gm(dn)}</span></div></div>
+  ${journeyChart(J,W)}
+  <details><summary>See it as a table</summary><table class="jt"><thead><tr><th>#</th><th>Game</th><th>Points</th><th>Place</th></tr></thead><tbody>${J.map((q,j)=>`<tr><td class="pl">${j+1}</td><td>${esc(G[q.i].a)} vs ${esc(G[q.i].b)}</td><td>${q.pts}</td><td>${plc(q)}</td></tr>`).join('')}</tbody></table></details>`;
+
+  // confidence report card
+  const T=tiers(W,[me]),P=tiers(W,all),won=T.reduce((s,t)=>s+t.won,0),lost=T.reduce((s,t)=>s+t.lost,0),pw=P.reduce((s,t)=>s+t.won,0),pt=P.reduce((s,t)=>s+t.won+t.lost,0);
+  html+=`<h2>Confidence report card</h2><p class="note">You’ve won ${won} of the ${won+lost} points you put on finished games (${pct(won/(won+lost))}). The whole pool has won ${pct(pw/pt)}.</p>
+  <div class="trio">${T.map((t,j)=>`<div class="li"><div><b>${TIERS[j][0]} picks</b><small>${TIERS[j][1]} to ${TIERS[j][2]} points</small></div><div class="big">${t.n?`${t.right} of ${t.n}<small>right</small>`:'–'}</div>${t.n?`<div class="tier"><i style="width:${t.right/t.n*100}%"></i><u style="left:${P[j].right/P[j].n*100}%"></u></div><small>${pct(t.right/t.n)} right, pool ${pct(P[j].right/P[j].n)}</small><small>${t.lost?'Lost '+pl1(t.lost,'point'):'No points lost'}</small>`:'<small>None of these games are final yet</small>'}</div>`).join('')}</div>
+  <p class="note"><span class="key"></span> marks how often the whole pool is right on picks of that size.</p>`;
+
+  // best and worst calls
+  const C=calls(W),tot=C.reduce((s,c)=>s+c.d,0),best=C.filter(c=>c.d>.05).sort((a,b)=>b.d-a.d).slice(0,4),bad=C.filter(c=>c.d<-.05).sort((a,b)=>a.d-b.d).slice(0,4);
+  const row=c=>`<div class="li"><div><b>${esc(team(c.i,e.p[c.i]))}</b> for ${e.c[c.i]} <span class="${c.ok?'ok':'no'}">${c.ok?'✓':'✗'}</span><small>vs ${esc(team(c.i,e.p[c.i]==='A'?'B':'A'))}, ${c.right} of ${N} entries got it right</small></div><div class="big"><span class="${c.d>0?'ok':'no'}">${sgn(c.d)}</span></div></div>`;
+  html+=`<h2>Best and worst calls</h2><p class="note">The points you got from a game, compared with what the average entry got from it. Added up, you’re ${Math.abs(tot)<.05?'level with':`${Math.abs(tot).toFixed(1)} points ${tot>0?'ahead of':'behind'}`} the average entry.</p>
+  <div class="duo"><div><h3>Gained you the most</h3>${best.map(row).join('')||'<p class="note">None yet.</p>'}</div><div><h3>Cost you the most</h3>${bad.map(row).join('')||'<p class="note">None yet.</p>'}</div></div>`;
+ }
+
+ // head to head: starts with the next entry above you (or below, if you're first)
+ const at=rows.findIndex(r=>r.k===me),v=vs>=0&&vs!==me?vs:rows[at>0?at-1:1].k,o=E[v],d=duel(W,me,v),left=d.diff.length+d.same.length;
+ const sameAt=d.same.reduce((s,x)=>s+x.at,0),lead=x=>x>0?`${x} ahead`:x<0?`${-x} behind`:'Tied',pp=x=>x<=0?'0%':x>=1-1e-12?'100%':x<.005?'<1%':x>.995?'>99%':Math.round(x*100)+'%';
+ html+=`<h2>Head to head</h2><div class="vs"><label for="s-vs">You against</label><select id="s-vs">${E.map((x,k)=>[x.name,k]).filter(([,k])=>k!==me).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([nm,k])=>`<option value="${k}"${k===v?' selected':''}>${esc(nm)}</option>`).join('')}</select></div>
+ <div class="facts"><div><span>Right now</span><b>${lead(d.gap)}</b><span>${rows[at].pts} to ${rows.find(r=>r.k===v).pts} points</span></div>${left?`<div><span>Chance you finish ahead</span><b>${pp(d.win)}</b><span>${d.tie>=.005?pp(d.tie)+' chance of a tie on points':'from Dec 24 betting lines'}</span></div><div><span>Best you can do</span><b>${lead(d.hi)}</b><span>if every game goes your way</span></div><div><span>Worst you can do</span><b>${lead(d.lo)}</b><span>if every game goes their way</span></div>`:''}</div>`;
+ if(!left)html+='<p class="note">Every game is final.</p>';
+ else{
+  html+=d.diff.length?`<p class="note">You picked different teams in ${d.diff.length} of the ${pl1(left,'game')} left. The swing is how far the gap between you moves depending on who covers. Biggest first.</p><div class="dif h"><span>Game</span><span>You</span><span>${esc(o.name)}</span><span>Swing</span></div>`+
+   d.diff.sort((a,b)=>b.at-a.at||G[a.i].ko-G[b.i].ko).map(({i,at})=>`<div class="dif"><div><b>${esc(G[i].a)} vs ${esc(G[i].b)}</b><small>${esc(G[i].bowl)} · ${G[i].day}</small></div><div>${esc(team(i,e.p[i]))}<small>for ${e.c[i]}</small></div><div>${esc(team(i,o.p[i]))}<small>for ${o.c[i]}</small></div><div class="big">${at}</div></div>`).join(''):`<p class="note">You picked the same team in every game left.</p>`;
+  if(d.same.length)html+=`<p class="note">${d.diff.length?`You have the same team in the other ${d.same.length===1?'game':d.same.length+' games'}. `:''}${sameAt?`Your confidence points there differ by ${sameAt} in total, so those games can still move the gap too.`:'Your confidence points there match too, so those games can’t change the gap.'}</p>`;
+ }
+ if(!put(html))return;
+ if(n)wireJourney(J,W);
+ $('s-vs').onchange=ev=>{vs=+ev.target.value;try{localStorage.setItem('holidaypool-vs',E[vs].name)}catch(e){}render();$('s-vs').focus()};
+}
+{let w=0;new ResizeObserver(()=>{const x=$('sec-me').clientWidth;if(view==='me'&&x&&x!==w){w=x;render()}}).observe($('sec-me'))}
+
+// notes
+$('notes').innerHTML=[
+ `Picks, confidence points, spreads and tiebreakers come from the pool’s scoresheet (${N} entries). A pick earns its confidence points only if that team covers the spread printed on the pool sheet, no matter who wins the game or where the betting line moves later.`,
+ 'Scores come straight from ESPN’s public scoreboard and refresh every 2 minutes while this page is open (every minute while a game is live), so standings move as soon as a game goes final. “Covering” on a live game means who would cover if it ended at that score.',
+ 'Places are shared when points are tied (shown as T-). At the end, the closest guess to the total points in the Liberty Bowl (LSU vs Iowa State) breaks ties, over or under.',
+ 'Top 6 and win odds go through the possible results of the games left. Each chance to cover compares the pool’s spread with the betting line on Dec 24, and the tiebreaker assumes a Liberty Bowl total around 52.5. They are estimates, not certainties, and they ignore the score of a game in progress.',
+ 'Best and worst possible finish check every combination of the games left, and count a tie as sharing the better place.',
+ 'The entry you select is remembered only on your own device. Nobody else sees it.'
+].map(t=>`<li>${esc(t)}</li>`).join('');
+
+$('s-who').innerHTML='<option value="-1">Choose your entry…</option>'+E.map((e,k)=>[e.name,k]).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([n,k])=>`<option value="${k}">${esc(n)}</option>`).join('');
+$('s-who').value=me;
+$('s-who').onchange=ev=>{me=+ev.target.value;try{me<0?localStorage.removeItem('holidaypool-me'):localStorage.setItem('holidaypool-me',E[me].name)}catch(e){}render()};
+VIEWS.forEach(v=>$('v-'+v).onclick=()=>{view=v;try{localStorage.setItem('holidaypool-view',v)}catch(e){}render()});
+$('q').oninput=e=>{q=e.target.value;render()};
+{const nv=document.querySelector('nav.bar'),setH=()=>document.documentElement.style.setProperty('--navh',nv.offsetHeight+'px');const navRO=new ResizeObserver(setH);navRO.observe(nv);setH()}
+render();
+setInterval(()=>{if(view!=='games')render()},60000);
+
+const ALIAS=[[1, ["byu", "brigham young"], ["indiana"]], [2, ["tennessee"], ["iowa"]], [3, ["texas"], ["boise state", "boise st"]], [4, ["miami", "miami (fl)", "miami fl"], ["texas tech"]], [5, ["washington"], ["arizona state", "arizona st"]], [6, ["oregon state", "oregon st"], ["stanford"]], [7, ["virginia"], ["northwestern"]], [8, ["james madison", "jmu"], ["pittsburgh", "pitt"]], [9, ["north carolina", "unc"], ["illinois"]], [10, ["ucf", "central florida"], ["minnesota"]], [11, ["arizona"], ["duke"]], [12, ["oklahoma state", "oklahoma st"], ["clemson"]], [13, ["oregon"], ["houston"]], [14, ["auburn"], ["louisville"]], [15, ["kentucky"], ["penn state", "penn st"]], [16, ["florida"], ["nebraska"]], [17, ["ucla"], ["smu"]], [18, ["usc", "southern california"], ["ole miss", "mississippi"]], [19, ["oklahoma"], ["wisconsin"]], [20, ["lsu"], ["iowa state", "iowa st"]]];
+const API='https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard';
+const nm=t=>new Set(['location','shortDisplayName','abbreviation','name','nickname','displayName'].map(k=>String(t[k]||'').toLowerCase().trim()).filter(Boolean));
+let cache={};try{cache=JSON.parse(localStorage.getItem('holidaypool-espn')||'{}')}catch(e){}
+live={...cache};
+async function poll(){
+ const now=Date.now(),days=new Set();
+ G.forEach(g=>{const r=live[g.n];if(g.ko<=now+6e5&&!(r&&r.st==='final'))days.add(g.date.replace(/-/g,''))});
+ let ok=0;
+ for(const d of days)for(const grp of ['80','81']){
+  try{const res=await fetch(API+'?dates='+d+'&groups='+grp+'&limit=400',{cache:'no-store',signal:AbortSignal.timeout?.(15000)});if(!res.ok)continue;const js=await res.json();ok++;
+   for(const ev of js.events||[]){const c=ev.competitions?.[0]?.competitors||[];if(c.length!==2)continue;
+    for(const [n,aa,bb] of ALIAS){const s={};for(const x of c){const t=nm(x.team||{});if(aa.some(a=>t.has(a)))s.A=x;else if(bb.some(b=>t.has(b)))s.B=x}
+     if(!(s.A&&s.B))continue;const st=ev.status?.type||{};if(!(st.state==='in'||st.state==='post'&&st.completed))break;
+     const sa=parseInt(s.A.score||0,10),sb=parseInt(s.B.score||0,10);
+     live[n]=st.state==='post'&&st.completed?{st:'final',sa,sb,w:covering(G[n-1],{sa,sb}),detail:'Final'}:{st:'in',sa,sb,detail:st.shortDetail||''};break}}}
+  catch(e){}}
+ if(ok||!days.size){fails=0;updatedAt=new Date().toISOString()}else fails++;
+ const fin={};for(const k in live)if(live[k].st==='final')fin[k]=live[k];
+ try{localStorage.setItem('holidaypool-espn',JSON.stringify(fin))}catch(e){}
+ render();
+}
+poll();(function next(){setTimeout(async()=>{await poll();next()},liveGames().length?60000:120000)})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+}
+</script>
+</body>
+</html>
