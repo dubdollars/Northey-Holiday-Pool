@@ -153,8 +153,11 @@ nav.bar .seg button[aria-pressed=true]{background:#ffd36b;color:#0f1c3a;font-wei
 .whopick label{font:700 22px/1.1 "Barlow Condensed",Barlow,sans-serif}
 .whopick select{font:16px Barlow,system-ui,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:min(260px,100%)}
 #who-info{font-size:15px;flex:1 1 260px}
-.mystats{display:flex;flex-wrap:wrap;gap:4px 22px}
-.mystats b{font:700 24px/1.1 "Barlow Condensed",Barlow,sans-serif;margin-right:4px}
+.mytop{display:flex;flex-wrap:wrap;gap:0 28px;align-items:baseline;font-size:18px;line-height:1.1}
+.mytop span,.mystats span{white-space:nowrap}
+.mytop b{font:700 42px/1 "Barlow Condensed",Barlow,sans-serif;margin-right:6px}
+.mystats{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:7px;font-size:14px}
+.mystats b{font:700 18px/1.2 "Barlow Condensed",Barlow,sans-serif;margin-right:4px}
 .barnote{font-size:13px;color:var(--mute);margin-top:4px}
 .mine{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:8px;background:var(--you);font-size:14px}
 select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -244,6 +247,10 @@ header>.wrap{z-index:1}
 .whopick label{color:#ffd36b}
 .whopick select{background:#0a131e;border-color:#5d5638;color:#fff}
 #who-info,.barnote{color:#c3ccd6}
+.mytop b{color:#fff}
+.mytop span:first-child b{color:#ffd36b}
+@media(max-width:360px){.mytop{gap:0 18px;font-size:16px}.mytop b{font-size:36px}.mystats{gap:2px 12px}}
+.mytop{color:#fff}
 .mystats b{color:#fff}
 .mine{border:1px solid #5d5638}
 tr.you td:first-child{box-shadow:inset 3px 0 0 #c9a452}
@@ -287,6 +294,11 @@ button.lead:hover{border-color:#ffd36b;box-shadow:0 0 12px rgba(255,211,107,.3)}
 .ep-b .li .big small{text-align:right}
 .ep-b .tag.must{background:#ffd36b;color:#0f1c3a;margin-left:8px}
 .ep-b .vs select{width:min(320px,100%)}
+.ep-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ep-pills span{padding:4px 10px;border-radius:999px;background:#2a3833;color:#dfe8e2;font-size:14px;line-height:1.35;font-weight:500;white-space:nowrap}
+.ep-pills b{font-weight:700;margin-left:2px}
+.ep-pills .w{background:#35b565;color:#04170b}
+.ep-pills .l{background:#cf2436;color:#fff}
 .ep-p{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1.1fr);gap:2px 14px;padding:8px 4px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.3;align-items:center}
 .ep-p.solo{grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr)}
 .ep-p small{display:block;font-size:13px;color:var(--mute)}
@@ -298,7 +310,7 @@ button.lead:hover{border-color:#ffd36b;box-shadow:0 0 12px rgba(255,211,107,.3)}
 #ep{width:100vw;margin:auto 0 0;border-radius:16px 16px 0 0;border-width:1px 0 0;max-height:94vh;max-height:94dvh}
 .ep-h{padding-left:16px;gap:4px 10px}.ep-h .pl,.ep-h .pts{font-size:26px}.ep-h h2{font-size:18px}
 .ep-b{padding:16px 14px calc(24px + env(safe-area-inset-bottom))}
-.ep-b .facts.three{gap:8px}.ep-b .facts.three div{padding:8px 10px}.ep-b .facts.three b{font-size:23px}
+.ep-pills{gap:5px}.ep-pills span{font-size:13px;padding:4px 8px}.ep-b .facts.three{gap:8px}.ep-b .facts.three div{padding:8px 10px}.ep-b .facts.three b{font-size:23px}
 .ep-p,.ep-p.solo{gap:2px 10px;font-size:14px;padding:8px 0}
 }
 @media(max-width:360px){.ep-b .facts.three div{padding:8px 7px}.ep-b .facts.three b{font-size:19px}}
@@ -463,7 +475,7 @@ function render(){
  $('q').hidden=view!=='all';
  $('whobar').classList.toggle('on',me>=0);$('who-lb').textContent=me<0?'Select your entry':'Your entry';
  const mr=rows.find(r=>r.k===me);
- $('who-info').innerHTML=mr?`<div class="mystats"><span><b>${mr.tie?'T-':''}${ord(mr.place)}</b>of ${N}</span><span><b>${mr.pts}</b>pts</span><span><b>${mr.rem}</b>pts remaining</span><span><b>${mr.max}</b>max possible</span><span><b>${sim?odds(sim,me,PAID):'…'}</b>chance of top 6</span><span><b>${sim?odds(sim,me,1):'…'}</b>odds to win it all</span></div>${view==='sim'?'<div class="barnote">These are the real standings. Your simulated numbers are below.</div>':''}`:'See your row highlighted in the standings, your picks on every game, your own odds and your stats. This device will remember your choice.';
+ $('who-info').innerHTML=mr?`<div class="mytop"><span><b>${mr.tie?'T-':''}${ord(mr.place)}</b>of ${N}</span><span><b>${mr.pts}</b>${mr.pts===1?'pt':'pts'}</span></div><div class="mystats"><span><b>${mr.rem}</b>pts remaining</span><span><b>${mr.max}</b>max possible</span><span><b>${sim?odds(sim,me,PAID):'…'}</b>chance of top 6</span><span><b>${sim?odds(sim,me,1):'…'}</b>odds to win it all</span></div>${view==='sim'?'<div class="barnote">These are the real standings. Your simulated numbers are below.</div>':''}`:'See your row highlighted in the standings, your picks on every game, your own odds and your stats. This device will remember your choice.';
  if(view==='all')renderAll(rows,W);else if(view==='sim')renderSim();else if(view==='me')renderMe(rows,W);else renderGames(W);
  renderPanel(rows,W);
 }
@@ -657,10 +669,10 @@ function renderMe(rows,W){
 }
 {let w=0;new ResizeObserver(()=>{const x=$('sec-me').clientWidth;if(view==='me'&&x&&x!==w){w=x;render()}}).observe($('sec-me'))}
 
-const EP={top:6,record:'Picks that covered',ing:'covering',odds:'from Dec 24 betting lines',tb:'Liberty Bowl total points'};
-// ---- Entry panel: how to close the gap on one entry, its key stats and its picks.
+const EP={top:6,sep:'· ',record:'Picks that covered',ing:'covering',odds:'from Dec 24 betting lines',tb:'Liberty Bowl total points'};
+// ---- Entry panel: one entry's picks, how to close the gap on it, and its key stats.
 // Shared by the Hunt and Holiday pages; each page sets EP (its wording) just before this.
-let epK=-1,epFrom='',epAll=false,epHtml='',epPushed=false;
+let epK=-1,epFrom='',epAll=false,epList=false,epHtml='',epPushed=false;
 const epChance=x=>x<=0?'0%':x>=1-1e-12?'100%':x<.005?'<1%':x>.995?'>99%':Math.round(x*100)+'%';
 const epLead=x=>x>0?x+' ahead':x<0?-x+' behind':'Tied';
 
@@ -711,29 +723,35 @@ function epStats(r,W){
  <div><span>Expected winnings</span><b>${o?money(o.ev[r.k]):'…'}</b><span>average over all finishes</span></div>
  <div><span>Tiebreaker guess</span><b>${e.tb??'none'}</b><span>${EP.tb}</span></div></div>`}
 
+// One pill per game in schedule order: green for right, red for wrong, gray until it's final.
+function epPills(k,W){const e=E[k],done=W.some(Boolean),left=W.some(w=>!w);
+ return`<h3>${k===me?'Your picks':'Their picks'}</h3><p class="note">Number is the points on that game.${done?' Green is right, red is wrong'+(left?', gray isn’t final yet':'')+'.':''}</p><div class="ep-pills">${G.map((g,i)=>{const w=W[i],ok=w===e.p[i];return`<span class="${w?(ok?'w':'l'):''}" title="${esc(g.a)} vs ${esc(g.b)}, ${esc(g.bowl)}${w?ok?': right':': wrong':''}">${esc(team(i,e.p[i]))} ${EP.sep||''}<b>${e.c[i]}</b></span>`}).join('')}</div>`}
+
+// The same picks as a list with scores, next to the visitor's own; opened with a button.
 function epPicks(k,W){
  const e=E[k],R=results(),cmp=me>=0&&me!==k,m=cmp?E[me]:null,all=G.map((g,i)=>i).sort((a,b)=>G[a].ko-G[b].ko||a-b);
  const cell=(x,i)=>{const w=W[i],ok=x.p[i]===w;return`<b>${esc(team(i,x.p[i]))}</b> <span class="nb">for ${x.c[i]}${w?` <span class="${ok?'ok':'no'}">${ok?'✓':'✗'}</span>`:''}</span>`};
  const row=i=>{const g=G[i],r=R[g.n],sc=r&&(r.st==='final'||r.st==='in')?`${r.st==='in'?'<span class="live">Live</span> ':''}${r.sa}–${r.sb}`:g.day;
   return`<div class="ep-p${cmp?'':' solo'}"><div>${esc(g.a)} vs ${esc(g.b)}<small>${esc(g.bowl)} · ${sc}</small></div><div>${cell(e,i)}</div>${cmp?`<div${m.p[i]===e.p[i]?' class="same"':''}>${cell(m,i)}</div>`:''}</div>`};
  const part=(t,l)=>l.length?`<h4>${t} (${l.length})</h4><div class="ep-p h${cmp?'':' solo'}"><span>Game</span><span>${esc(e.name)}</span>${cmp?'<span>You</span>':''}</div>${l.map(row).join('')}`:'';
- return`<h3>${k===me?'Your picks':'Their picks'}</h3>`+part('Games left',all.filter(i=>!W[i]))+part('Finished games, latest first',all.filter(i=>W[i]).reverse())}
+ return`<button class="btn" id="ep-list" aria-expanded="${epList}">${epList?'Hide the list':cmp?'Compare with your picks, game by game':'See the list with scores'}</button>`+(!epList?'':part('Games left',all.filter(i=>!W[i]))+part('Finished games, latest first',all.filter(i=>W[i]).reverse()))}
 
 function renderPanel(rows,W){
  if(epK<0)return;
  const r=rows.find(r=>r.k===epK),dlg=$('ep');
- const html=`<div class="ep-h"><span class="pl">${plc(r)}</span><h2 id="ep-t">${esc(r.e.name)}</h2><span class="pts">${r.pts}<small class="u">pts</small></span><button class="ep-x" id="ep-x" aria-label="Close">×</button></div><div class="ep-b" id="ep-b" tabindex="-1">${epGap(rows,W)}${epStats(r,W)}${epPicks(epK,W)}</div>`;
+ const html=`<div class="ep-h"><span class="pl">${plc(r)}</span><h2 id="ep-t">${esc(r.e.name)}</h2><span class="pts">${r.pts}<small class="u">pts</small></span><button class="ep-x" id="ep-x" aria-label="Close">×</button></div><div class="ep-b" id="ep-b" tabindex="-1">${epPills(epK,W)}${epPicks(epK,W)}${epGap(rows,W)}${epStats(r,W)}</div>`;
  const act=document.activeElement?.id;
  if(html===epHtml||act==='ep-who')return; // don't close a list someone has open
  const y=$('ep-b')?.scrollTop||0;
  epHtml=html;dlg.innerHTML=html;$('ep-b').scrollTop=y;
  $('ep-x').onclick=()=>closePanel();
  if($('ep-more'))$('ep-more').onclick=()=>{epAll=!epAll;render();$('ep-more')?.focus({preventScroll:true})};
+ $('ep-list').onclick=()=>{epList=!epList;render();$('ep-list').focus({preventScroll:true})};
  const who=$('ep-who');if(who){who.value='-1';who.onchange=()=>{const s=$('s-who');s.value=who.value;who.blur();s.onchange({target:s})}}
  if(dlg.open&&(act==='ep-x'||act==='ep-b'))$(act).focus({preventScroll:true});
 }
 function openPanel(k,from){
- epK=k;epFrom=from;epAll=false;epHtml='';$('ep').innerHTML='';render();
+ epK=k;epFrom=from;epAll=false;epList=false;epHtml='';$('ep').innerHTML='';render();
  const dlg=$('ep'),root=document.documentElement,bar=innerWidth-root.clientWidth;
  root.style.overflow='hidden';document.body.style.paddingRight=bar?bar+'px':'';
  dlg.showModal();$('ep-b').scrollTop=0;$('ep-x').focus({preventScroll:true});
