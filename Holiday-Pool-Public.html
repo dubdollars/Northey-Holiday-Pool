@@ -199,6 +199,7 @@ header>.wrap{z-index:1}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
 .facts div{background:var(--card);border-radius:12px;padding:10px 14px}
 .facts span{display:block;font-size:13px;line-height:1.3;color:var(--mute)}
+.facts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .facts b{display:block;font:700 28px/1.1 "Barlow Condensed",Barlow,sans-serif}
 .chart{position:relative}
 .chart svg{display:block;touch-action:pan-y;overflow:visible}
@@ -462,7 +463,7 @@ function render(){
  $('q').hidden=view!=='all';
  $('whobar').classList.toggle('on',me>=0);$('who-lb').textContent=me<0?'Select your entry':'Your entry';
  const mr=rows.find(r=>r.k===me);
- $('who-info').innerHTML=mr?`<div class="mystats"><span><b>${mr.tie?'T-':''}${ord(mr.place)}</b>of ${N}</span><span><b>${mr.pts}</b>pts</span><span><b>${mr.max}</b>max possible</span><span><b>${sim?odds(sim,me,PAID):'…'}</b>chance of top 6</span><span><b>${sim?odds(sim,me,1):'…'}</b>odds to win it all</span></div>${view==='sim'?'<div class="barnote">These are the real standings. Your simulated numbers are below.</div>':''}`:'See your row highlighted in the standings, your picks on every game, your own odds and your stats. This device will remember your choice.';
+ $('who-info').innerHTML=mr?`<div class="mystats"><span><b>${mr.tie?'T-':''}${ord(mr.place)}</b>of ${N}</span><span><b>${mr.pts}</b>pts</span><span><b>${mr.rem}</b>pts remaining</span><span><b>${mr.max}</b>max possible</span><span><b>${sim?odds(sim,me,PAID):'…'}</b>chance of top 6</span><span><b>${sim?odds(sim,me,1):'…'}</b>odds to win it all</span></div>${view==='sim'?'<div class="barnote">These are the real standings. Your simulated numbers are below.</div>':''}`:'See your row highlighted in the standings, your picks on every game, your own odds and your stats. This device will remember your choice.';
  if(view==='all')renderAll(rows,W);else if(view==='sim')renderSim();else if(view==='me')renderMe(rows,W);else renderGames(W);
  renderPanel(rows,W);
 }
@@ -613,19 +614,11 @@ function wireJourney(J,W){
 
 function renderMe(rows,W){
  const put=html=>{if(html===meHtml&&$('sec-me').firstChild)return false;const open=!!$('sec-me').querySelector('details[open]');meHtml=html;$('sec-me').innerHTML=html;if(open)$('sec-me').querySelector('details')?.setAttribute('open','');return true};
- if(me<0){put(`<h2>My Stats</h2><p>Select your entry at the top of the page to see:</p><ul><li>your place after every game</li><li>how your high, middle and low point picks are doing</li><li>the picks that helped and hurt you most</li><li>a head to head with any other entry</li></ul>`);return}
+ if(me<0){put(`<h2>My Stats</h2><p>Select your entry at the top of the page to see:</p><ul><li>how your high, middle and low point picks are doing</li><li>the picks that helped and hurt you most</li><li>your place after every game</li><li>a head to head with any other entry</li></ul>`);return}
  const e=E[me],J=journey(W),n=J.length,all=E.map((_,k)=>k);
- let html='<h2>Your pool journey</h2>';
- if(!n)html+='<p class="note">This starts once the first game is final.</p>';
+ let html='';
+ if(!n)html+='<h2>My Stats</h2><p class="note">Your stats start once the first game is final.</p>';
  else{
-  const hi=J.reduce((a,b)=>b.place<a.place?b:a),lo=J.reduce((a,b)=>b.place>a.place?b:a);
-  const mv=J.slice(1).map((q,j)=>({i:q.i,d:J[j].place-q.place})),up=mv.reduce((a,b)=>b.d>a.d?b:a,{d:0}),dn=mv.reduce((a,b)=>b.d<a.d?b:a,{d:0});
-  const after=q=>'after '+pl1(J.indexOf(q)+1,'game'),gm=q=>q.d?esc(G[q.i].a)+' vs '+esc(G[q.i].b):'none yet';
-  html+=`<p class="note">Your place after each finished game. First place is at the top and the shaded strip is the top 6. Touch or point at the line for details.</p>
-  <div class="facts"><div><span>Highest place</span><b>${plc(hi)}</b><span>${after(hi)}</span></div><div><span>Lowest place</span><b>${plc(lo)}</b><span>${after(lo)}</span></div><div><span>Biggest climb</span><b>${up.d?pl1(up.d,'place'):'–'}</b><span>${gm(up)}</span></div><div><span>Biggest drop</span><b>${dn.d?pl1(-dn.d,'place'):'–'}</b><span>${gm(dn)}</span></div></div>
-  ${journeyChart(J,W)}
-  <details><summary>See it as a table</summary><table class="jt"><thead><tr><th>#</th><th>Game</th><th>Points</th><th>Place</th></tr></thead><tbody>${J.map((q,j)=>`<tr><td class="pl">${j+1}</td><td>${esc(G[q.i].a)} vs ${esc(G[q.i].b)}</td><td>${q.pts}</td><td>${plc(q)}</td></tr>`).join('')}</tbody></table></details>`;
-
   // confidence report card
   const T=tiers(W,[me]),P=tiers(W,all),won=T.reduce((s,t)=>s+t.won,0),lost=T.reduce((s,t)=>s+t.lost,0),pw=P.reduce((s,t)=>s+t.won,0),pt=P.reduce((s,t)=>s+t.won+t.lost,0);
   html+=`<h2>Confidence report card</h2><p class="note">You’ve won ${won} of the ${won+lost} points you put on finished games (${pct(won/(won+lost))}). The whole pool has won ${pct(pw/pt)}.</p>
@@ -637,6 +630,14 @@ function renderMe(rows,W){
   const row=c=>`<div class="li"><div><b>${esc(team(c.i,e.p[c.i]))}</b> for ${e.c[c.i]} <span class="${c.ok?'ok':'no'}">${c.ok?'✓':'✗'}</span><small>vs ${esc(team(c.i,e.p[c.i]==='A'?'B':'A'))}, ${c.right} of ${N} entries got it right</small></div><div class="big"><span class="${c.d>0?'ok':'no'}">${sgn(c.d)}</span></div></div>`;
   html+=`<h2>Best and worst calls</h2><p class="note">The points you got from a game, compared with what the average entry got from it. Added up, you’re ${Math.abs(tot)<.05?'level with':`${Math.abs(tot).toFixed(1)} points ${tot>0?'ahead of':'behind'}`} the average entry.</p>
   <div class="duo"><div><h3>Gained you the most</h3>${best.map(row).join('')||'<p class="note">None yet.</p>'}</div><div><h3>Cost you the most</h3>${bad.map(row).join('')||'<p class="note">None yet.</p>'}</div></div>`;
+
+  // place after each finished game
+  const hi=J.reduce((a,b)=>b.place<a.place?b:a),lo=J.reduce((a,b)=>b.place>a.place?b:a);
+  const after=q=>'after '+pl1(J.indexOf(q)+1,'game');
+  html+=`<h2>Your pool journey</h2><p class="note">Your place after each finished game. First place is at the top and the shaded strip is the top 6. Touch or point at the line for details.</p>
+  <div class="facts two"><div><span>Highest place</span><b>${plc(hi)}</b><span>${after(hi)}</span></div><div><span>Lowest place</span><b>${plc(lo)}</b><span>${after(lo)}</span></div></div>
+  ${journeyChart(J,W)}
+  <details><summary>See it as a table</summary><table class="jt"><thead><tr><th>#</th><th>Game</th><th>Points</th><th>Place</th></tr></thead><tbody>${J.map((q,j)=>`<tr><td class="pl">${j+1}</td><td>${esc(G[q.i].a)} vs ${esc(G[q.i].b)}</td><td>${q.pts}</td><td>${plc(q)}</td></tr>`).join('')}</tbody></table></details>`;
  }
 
  // head to head: starts with the next entry above you (or below, if you're first)
@@ -703,7 +704,7 @@ function epStats(r,W){
  const e=r.e,fin=G.map((g,i)=>i).filter(i=>W[i]),top=ok=>fin.filter(i=>(e.p[i]===W[i])===ok).sort((a,b)=>e.c[b]-e.c[a])[0],hit=top(true),miss=top(false),o=sim;
  const call=(i,s)=>i==null?'<b>–</b><span>none yet</span>':`<b class="t">${esc(team(i,e.p[i]))}</b><span>${s}${pl1(e.c[i],'point')}</span>`;
  return`<h3>Key stats</h3><div class="facts"><div><span>${EP.record}</span><b>${r.cor} of ${fin.length}</b><span>${fin.length?pct(r.cor/fin.length)+' right':'no games final yet'}</span></div>
- <div><span>Points still available</span><b>${r.rem}</b><span>most possible is ${r.max}</span></div>
+ <div><span>Points remaining</span><b>${r.rem}</b><span>most possible is ${r.max}</span></div>
  <div><span>Chance of top ${EP.top}</span><b>${o?odds(o,r.k,EP.top):'…'}</b><span>${o?odds(o,r.k,1):'…'} to win it all</span></div>
  <div><span>Best possible finish</span><b>${o?ord(o.best[r.k]):'…'}</b><span>worst possible ${o?ord(o.worst[r.k]):'…'}</span></div>
  <div><span>Biggest hit</span>${call(hit,'won ')}</div><div><span>Biggest miss</span>${call(miss,'lost ')}</div>
